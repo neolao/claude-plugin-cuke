@@ -1,0 +1,11 @@
+{
+  "name": "cuke",
+  "version": "0.1.0",
+  "description": "Plugin Claude Code cuke",
+  "author": {
+    "name": "neolao"
+  },
+  "keywords": [
+    "cuke"
+  ]
+}
