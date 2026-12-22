@@ -1,6 +1,6 @@
 # cuke plugin implementation plan
 
-Status: **proposed, awaiting approval**.
+Status: **in progress**. Steps 1 and 2 are done.
 
 ## 1. Purpose
 
