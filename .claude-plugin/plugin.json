@@ -1,7 +1,7 @@
 {
   "name": "cuke",
   "version": "0.1.0",
-  "description": "Claude Code plugin cuke",
+  "description": "Claude writes the code, the team controls quality: Gherkin scenarios, tests with evidence, code reviews, architecture diagrams, performance records and a live dashboard.",
   "author": {
     "name": "neolao"
   },

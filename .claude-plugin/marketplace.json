@@ -8,7 +8,7 @@
   "plugins": [
     {
       "name": "cuke",
-      "description": "Claude Code plugin cuke",
+      "description": "Claude writes the code, the team controls quality: Gherkin scenarios, tests with evidence, code reviews, architecture diagrams, performance records and a live dashboard.",
       "source": "./"
     }
   ]
