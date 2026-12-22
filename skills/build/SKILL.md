@@ -63,6 +63,8 @@ Run the whole suite one last time, with the runner's report written to a file, a
 - The report and the videos are not committed. Make sure the folder they go to is ignored by git.
 - Never report a result you did not get from this last run.
 
+Then, when the project has pages in `docs/architecture/`, invoke the `cuke:arch` skill to refresh those the change made stale. When it has none, do not create them here.
+
 Then, when the project has a performance record, do step 3 of `/cuke:perf` (invoke the `cuke:perf` skill) on the scenarios built. When it has none, say in the final message that `/cuke:perf` sets it up; do not set it up here.
 
 ## 6. Report
@@ -75,8 +77,9 @@ End with one message that the team can paste into a pull request description:
 2. **Scenarios changed**: each one, what changed, and that the team approved it. "None" when none.
 3. **Suite**: the command, and the totals before and after.
 4. **Performance**: the table from `/cuke:perf`, when the project has a record.
-5. **Review**: how many findings were fixed, by level; the findings dropped as wrong, one line each.
-6. **Left open**: the low findings, and anything that stopped the loop, each with `path:line`.
+5. **Architecture**: the pages refreshed, and what changed in the structure.
+6. **Review**: how many findings were fixed, by level; the findings dropped as wrong, one line each.
+7. **Left open**: the low findings, and anything that stopped the loop, each with `path:line`.
 
 Do not commit unless asked.
 

@@ -1,6 +1,6 @@
 # cuke plugin implementation plan
 
-Status: **in progress**. Steps 1 to 5 are done. The CI job written by `/cuke:perf` has not run on a real forge yet.
+Status: **in progress**. Steps 1 to 6 are done. The CI job written by `/cuke:perf` has not run on a real forge yet.
 
 ## 1. Purpose
 
