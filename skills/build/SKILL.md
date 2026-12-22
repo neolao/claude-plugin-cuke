@@ -25,7 +25,7 @@ Then look for what others will depend on and that neither the scenarios, the tic
 
 ## 2. Make sure the scenarios can run
 
-Find how the project runs its scenarios and its unit tests: the manifest, the CI configuration, the README. Run the suite once before changing anything and note the result: it is the starting state the final result is compared with.
+Find how the project runs its scenarios and its unit tests: the manifest, the CI configuration, the README. Run the suite once before changing anything and note the result and the commit: it is the starting state the final result is compared with.
 
 If the project has no scenario runner yet, set up the standard Cucumber implementation for its stack, with the smallest configuration that runs one scenario, and say what you added. If the stack offers several serious choices, ask the team.
 
@@ -81,7 +81,7 @@ Then look at the videos yourself: extract a few images from each one, the last o
 
 Then, when the project has pages in `docs/architecture/`, invoke the `cuke:arch` skill to refresh those the change made stale. When it has none, do not create them here.
 
-Then, when the project has a performance record, do step 3 of `/cuke:perf` (invoke the `cuke:perf` skill) on **all** the scenarios of the project, not only those just built: the ones that existed before are those the change can slow down. When it has none, say in the final message that `/cuke:perf` sets it up; do not set it up here.
+Then, when the project has the measurement command of `/cuke:perf`, invoke the `cuke:perf` skill for its step 4, "Before and after a change", from the commit the work started on. When it has none, say in the final message that `/cuke:perf` sets it up; do not set it up here.
 
 ## 6. Report
 
@@ -92,7 +92,7 @@ End with one message that the team can paste into a pull request description:
 1. **Scenarios**: each one built, with its result in the last run, and where its evidence is (the report file, the video).
 2. **Scenarios changed**: each one, what changed, and that the team approved it. "None" when none.
 3. **Suite**: the command, and the totals before and after.
-4. **Performance**: the table from `/cuke:perf`, when the project has a record. Say above it that the change shown is between two measures recorded before this work, and that this work will be recorded at its merge.
+4. **Performance**: the before and after table from `/cuke:perf`, with its noise, when the project has the measurement command. Say that this work will be recorded by CI at its merge.
 5. **Architecture**: the pages refreshed, and what changed in the structure.
 6. **Review**: how many findings were fixed, by level; the findings dropped as wrong, one line each.
 7. **Left open**: the low findings, and anything that stopped the loop, each with `path:line`.

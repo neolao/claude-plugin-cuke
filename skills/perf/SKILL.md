@@ -1,6 +1,6 @@
 ---
 name: perf
-description: "Measures the execution time and the peak memory of each scenario. The first time in a project, adds the measurement command and the CI job that records a dated measure in docs/performance/ at each merge on the main branch. Afterwards, measures locally and shows the result next to the recorded measures, without recording it. Use to set up the performance record, or at any time to see how speed and memory change from one implementation to the next. Judges nothing: it shows the numbers."
+description: "Measures the execution time and the peak memory of each scenario. The first time in a project, adds the measurement command and the CI job that records a dated measure in docs/performance/ at each merge on the main branch. Afterwards, measures locally and shows the result next to the recorded measures, without recording it. At the end of /cuke:build, measures the code before and after the change on the same machine. Use to set up the performance record, or at any time to see how speed and memory change from one implementation to the next. Judges nothing: it shows the numbers."
 argument-hint: "[.feature file]"
 ---
 
@@ -25,9 +25,9 @@ Write it in the project's stack, with the tools the project already has, next to
 What it does:
 
 1. List the scenarios, or those of the file given as argument.
-2. **Time, measured warm.** In a single process, run the scenarios one after the other through the BDD runner, and repeat the whole pass: 30 passes, or as many as fit in 10 seconds per scenario, never fewer than 5. Drop the first third of the passes, keep the median of the others. `duration_ms` is the time of the scenario's steps and hooks as the runner reports it.
+2. **Time, measured warm.** In a single process, run the scenarios one after the other through the BDD runner, then again, pass after pass. A scenario leaves the next passes once it has run 30 times, or once it has used 2 seconds and run at least 5 times: a slow scenario does not make the whole suite repeat 30 times. For each scenario, drop the first third of its runs, keep the median of the others. `duration_ms` is the time of the scenario's steps and hooks as the runner reports it.
    A new process per run would measure the start of the runtime and of the framework: on a small API, about 190 ms of start-up hid a scenario of 2 ms, and a search made 5 ms slower did not show.
-3. **Memory, measured apart.** Run each scenario alone in its own process, 3 times, and keep the median. `peak_memory_kb` is the peak resident memory of the process that executes the code under test, as the operating system reports it. When a wrapper starts another process, measure the one that does the work. The runtime itself is part of the number: only the change between two measures means something. A tool that only some scenarios need, such as browser automation, must not be loaded for the others: it would add its memory to theirs.
+3. **Memory, measured apart.** Run each scenario alone in its own process, 3 times, and keep the median. Several of these processes may run at once, up to half the processors: each has its own memory. Never while the time is being measured. `peak_memory_kb` is the peak resident memory of the process that executes the code under test, as the operating system reports it. When a wrapper starts another process, measure the one that does the work. The runtime itself is part of the number: only the change between two measures means something. A tool that only some scenarios need, such as browser automation, must not be loaded for the others: it would add its memory to theirs.
 4. No video, no debug output, no report file: a measure must not overwrite the evidence of the last test run.
 5. Print the result as CSV on the standard output, with this header:
 
@@ -81,5 +81,25 @@ Show one table, one row per scenario:
 Show the numbers and stop there. Do not call a change a regression or an improvement, and do not propose a fix: the team judges. If it asks why a scenario changed, look at the commits between the two records.
 
 When the project has a `.cuke/dashboard.json`, invoke the `cuke:publish` skill for the recorded measures.
+
+## 4. Before and after a change
+
+`/cuke:build` asks for this one at the end of its work. It shows what the change does to speed and memory before it is merged. Both sides are measured on the same machine, one after the other, so they can be compared; neither is recorded.
+
+1. Put the starting commit in a temporary folder outside the project (`git worktree add --detach`, or an export of the commit), and install its dependencies from its own lock file.
+2. Measure **all** the scenarios of the project, not only those just built: the ones that existed before are those the change can slow down. Run the command three times, without `--record` and without starting anything else yourself (in the background if the session limits the length of a command). Do not wait for the machine to be idle: give its load with the results. The order is: on the starting commit, on the current code, on the starting commit again. The starting commit may hold scenarios that nothing implements yet: the command names them and exits with an error, which is expected there.
+3. Remove the temporary folder.
+
+Show one table, one row per scenario:
+
+| Scenario | Time before | Time after | Change | Noise | Memory before | Memory after | Change | Noise |
+
+- "Before" is the mean of the two measures of the starting commit.
+- "Noise" is the difference between those two measures, for that scenario. Never one noise for the whole suite: a scenario that opens a browser varies by tens of milliseconds and would hide a change of 5 ms in all the others. Mark the changes larger than the noise of their scenario; the others say nothing, and say so.
+- A scenario the change added has no "before": show it as new.
+- If the change touched the tests, say it: a difference can come from there and not from the application. If it touched the measurement command, copy the new one into the temporary folder, so that both sides are measured the same way; if it cannot run there, say so and show no change.
+- Give the starting commit, and the branch and commit of the current code with whether it has uncommitted changes.
+
+The same rule as above: numbers, no verdict. The numbers go in the message only, never to the dashboard.
 
 Do not commit unless asked.
