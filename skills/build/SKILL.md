@@ -1,0 +1,92 @@
+---
+name: build
+description: "Implements approved Gherkin scenarios test first, then has the result reviewed by the cuke review agents and fixes their findings until none of high or medium level remains. Use when the team has approved scenarios written by /cuke:discover and wants them implemented; the argument names the scenarios (a .feature file, a scenario title, or the ticket), and without it the command lists the scenarios that do not pass yet and asks which ones. Leaves a test report for every scenario and a video for each scenario that drives a user interface. Changes a scenario only after the team's explicit approval."
+argument-hint: "[.feature file, scenario title, or ticket]"
+---
+
+# Build: from approved scenarios to reviewed code
+
+The team does not write this code and will not read most of it. It will read the scenarios, read the tests, and look at the evidence that the tests ran. Everything else that makes code good is yours and the review agents' to guarantee.
+
+Talk to the team in the language of the project's `.feature` files.
+
+## 1. Settle what to build
+
+- With an argument: the scenarios it names.
+- Without one: run the project's scenario suite, list the scenarios that are undefined, pending or failing, and ask which ones to implement.
+
+Only scenarios the team approved are built. If nothing in the session or in the request says the scenarios you are about to build were approved, ask before starting.
+
+Read the ticket the scenarios come from when you can reach it: it says why, which the scenarios do not.
+
+## 2. Make sure the scenarios can run
+
+Find how the project runs its scenarios and its unit tests: the manifest, the CI configuration, the README. Run the suite once before changing anything and note the result: it is the starting state the final result is compared with.
+
+If the project has no scenario runner yet, set up the standard Cucumber implementation for its stack, with the smallest configuration that runs one scenario, and say what you added. If the stack offers several serious choices, ask the team.
+
+For scenarios that drive a user interface, the steps drive the real interface through the project's browser automation tool, with video recording turned on, one video per scenario. Set this up the same way if it is missing.
+
+## 3. Implement, one scenario at a time
+
+For each scenario, in the order of the file, launch the `cuke:tdd-implementer` agent. One scenario per agent, one agent at a time: two implementers working at once would write the same files.
+
+Give it:
+
+- the scenario: file, line, full text;
+- the commands that run the scenarios and the unit tests;
+- the files the previous scenarios created or changed, so that it extends them instead of writing next to them;
+- the conventions of the project it must follow (structure, naming, the documented architecture when there is one).
+
+When it returns:
+
+- **Its report says the scenario passes**: run the scenario and the whole suite yourself. A report is a claim; the run is the proof. If it fails, send the output back to the implementer.
+- **It returns a doubt about the scenario** (it contradicts another one, it cannot be satisfied as written, a value is missing): see "When a scenario must change".
+- **It returns another doubt**: a fact is yours to find in the project; a decision goes to the team.
+
+## 4. Review, fix, review again
+
+When every scenario passes, invoke the `cuke:review` skill on the whole change, with the scenarios as context.
+
+- **High and medium findings**: have them fixed by `cuke:tdd-implementer`, grouped by file. A finding that is wrong behaviour is fixed test first: the test that shows it, then the fix. Then run the whole suite, and invoke `cuke:review` again on what the fixes changed.
+- **Stop** when a review returns no finding of high or medium level.
+- **After three rounds** with such findings still coming, stop and show the team what remains: a loop that does not converge needs a decision, not a fourth round.
+- **A finding you believe wrong**, or one whose fix would change what a scenario states: show it to the team, do not drop it and do not apply it.
+- **Low findings** are not fixed here. They go in the final message.
+
+## 5. Leave the evidence
+
+Run the whole suite one last time, with the runner's report written to a file, and the videos for the scenarios that drive a user interface.
+
+- The report and the videos are not committed. Make sure the folder they go to is ignored by git.
+- Never report a result you did not get from this last run.
+
+## 6. Report
+
+End with one message that the team can paste into a pull request description:
+
+1. **Scenarios**: each one built, with its result in the last run, and where its evidence is (the report file, the video).
+2. **Scenarios changed**: each one, what changed, and that the team approved it. "None" when none.
+3. **Suite**: the command, and the totals before and after.
+4. **Review**: how many findings were fixed, by level; the findings dropped as wrong, one line each.
+5. **Left open**: the low findings, and anything that stopped the loop, each with `path:line`.
+
+Do not commit unless asked.
+
+## When a scenario must change
+
+A scenario is the team's. You never edit a file under `features/` on your own, not to make a test pass, not to fix a typo.
+
+When a scenario is wrong or cannot be implemented as written:
+
+1. stop the work on that scenario;
+2. show the team the scenario, what is wrong with it, and the exact change you propose;
+3. wait for explicit approval. Silence, or an answer about something else, is not an approval;
+4. apply exactly the approved change, then resume.
+
+Every scenario changed this way is listed in the final message.
+
+## What this command never does
+
+- It does not weaken or delete a test to make the suite pass. A test that fails after a change is either a real defect, or a test of behaviour the scenarios changed: say which, and for the second, show the team.
+- It does not keep a list of work in the repository. What remains goes in the final message, for the team's tracker.

@@ -1,6 +1,6 @@
 # cuke plugin implementation plan
 
-Status: **in progress**. Steps 1 and 2 are done.
+Status: **in progress**. Steps 1 and 2 are done. Steps 3 and 4 are written and pass `claude plugin validate --strict`, but have not been run on the sample project yet.
 
 ## 1. Purpose
 
@@ -45,6 +45,8 @@ Findings that `/cuke:build` leaves open are listed in its final message, ready f
 | `review-readability` | Naming, tangled control flow, duplication, needless complexity, comments. |
 
 All review agents are read-only and share one finding format: `file:line`, what is wrong, the concrete consequence, a level (high, medium, low). `/cuke:build` and `/cuke:audit` both use them; only `/cuke:build` fixes.
+
+The list of review agents and the finding format are written once, in an internal `review` skill that `/cuke:build` and `/cuke:audit` invoke. Users do not call it.
 
 The agents read the project to find its stack and its test commands. The plugin holds no per-stack configuration.
 
@@ -127,6 +129,7 @@ claude-plugin-cuke/
 ├── skills/
 │   ├── discover/SKILL.md
 │   ├── build/SKILL.md
+│   ├── review/SKILL.md          # internal: the review agents and the finding format
 │   ├── status/SKILL.md
 │   ├── perf/SKILL.md
 │   ├── dashboard/SKILL.md
