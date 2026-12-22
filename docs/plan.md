@@ -1,6 +1,6 @@
 # cuke plugin implementation plan
 
-Status: **in progress**. Steps 1 to 4 are done.
+Status: **in progress**. Steps 1 to 5 are done. The CI job written by `/cuke:perf` has not run on a real forge yet.
 
 ## 1. Purpose
 
@@ -76,9 +76,9 @@ The diagram rules are adapted from the `schema` skill of the `neolao` plugin, co
 
 ## 6. Performance record
 
-**What is measured.** Each scenario, run through the project's own BDD runner: its execution time and the peak memory of the process that runs it. Scenarios are the unit because the team already reads them, and every implementation adds or changes some.
+**What is measured.** Each scenario, run through the project's own BDD runner: the execution time of its steps as the runner reports it, without the runner's start-up, and the peak memory of the process that runs it. Scenarios are the unit because the team already reads them, and every implementation adds or changes some.
 
-**How.** The measurement is a command committed in the target project, written in the project's stack with the project's tools, so that two measures taken months apart are produced the same way. Each scenario is run several times and the median is kept.
+**How.** The measurement is a command committed in the target project, written in the project's stack with the project's tools, so that two measures taken months apart are produced the same way. Time is measured warm: the scenarios are repeated in a single process, the first passes are dropped, and the median is kept. Memory is measured apart, one process per scenario. A first version started a new process for each time measure; on the sample project the start-up (about 190 ms) hid the scenario (about 2 ms), and a search slowed down by 5 ms did not show. The time of a cold start is therefore not part of the record. Measured warm on a laptop, the same code gave medians from 1.7 to 2.8 ms: a 3 ms slowdown stands out, a 1 ms one does not reliably. For memory, 20 MB more stands out and the noise is about 5 MB. The noise on a CI runner is still to be measured.
 
 **Where it runs.** Recorded measures are taken in CI only, at each merge on the main branch, so that they always come from the same kind of machine. `/cuke:perf` adds the measurement command and the CI job to the project the first time. Run locally, by `/cuke:perf` or at the end of `/cuke:build`, the measurement is shown next to the last recorded one as an indication, and is not recorded: a laptop and a CI runner do not give comparable numbers.
 
@@ -86,8 +86,10 @@ The diagram rules are adapted from the `schema` skill of the `neolao` plugin, co
 
 ```
 date,commit,scenario,duration_ms,peak_memory_kb
-2026-12-20T14:02:11Z,4a5be8a,features/cart.feature:12,184,65212
+2026-12-20T14:02:11Z,4a5be8a,features/cart.feature:Empty cart is refused,18.4,65212
 ```
+
+A scenario is identified by its title, not its line: a line moves when the file is edited, and the scenario would lose its history. Renaming a scenario starts a new history.
 
 **Comparison.** The plugin shows, per scenario, the change in time and memory from one recorded measure to the next, as numbers and as curves on the dashboard. It sets no threshold and never calls a change a regression: the team judges.
 

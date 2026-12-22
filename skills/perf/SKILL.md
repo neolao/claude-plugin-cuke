@@ -1,0 +1,83 @@
+---
+name: perf
+description: "Measures the execution time and the peak memory of each scenario. The first time in a project, adds the measurement command and the CI job that records a dated measure in docs/performance/ at each merge on the main branch. Afterwards, measures locally and shows the result next to the recorded measures, without recording it. Use to set up the performance record, or at any time to see how speed and memory change from one implementation to the next. Judges nothing: it shows the numbers."
+argument-hint: "[.feature file]"
+---
+
+# Perf: how fast, how much memory, compared with before
+
+Performance here is measured, dated and recorded, never estimated. The recorded measures all come from CI, so that they come from the same kind of machine. A measure taken on a laptop is an indication and is never recorded.
+
+Talk to the team in the language of the project's `.feature` files.
+
+## 1. Is the record set up?
+
+It is when the project has both a measurement command and a CI job that runs it at each merge on the main branch. If one is missing, do step 2. If both exist, go to step 3.
+
+## 2. Set up the record (first time only)
+
+If the project has no scenario runner, say that `/cuke:build` sets one up, and stop.
+
+### The measurement command
+
+Write it in the project's stack, with the tools the project already has, next to its other development scripts, and expose it the way the project exposes its commands (a package script, a make target).
+
+What it does:
+
+1. List the scenarios, or those of the file given as argument.
+2. **Time, measured warm.** In a single process, run the scenarios one after the other through the BDD runner, and repeat the whole pass: 30 passes, or as many as fit in 10 seconds per scenario, never fewer than 5. Drop the first third of the passes, keep the median of the others. `duration_ms` is the time of the scenario's steps and hooks as the runner reports it.
+   A new process per run would measure the start of the runtime and of the framework: on a small API, about 190 ms of start-up hid a scenario of 2 ms, and a search made 5 ms slower did not show.
+3. **Memory, measured apart.** Run each scenario alone in its own process, 3 times, and keep the median. `peak_memory_kb` is the peak resident memory of the process that executes the code under test, as the operating system reports it. When a wrapper starts another process, measure the one that does the work. The runtime itself is part of the number: only the change between two measures means something.
+4. No video, no debug output, no report file: a measure must not overwrite the evidence of the last test run.
+5. Print the result as CSV on the standard output, with this header:
+
+```
+date,commit,scenario,duration_ms,peak_memory_kb
+```
+
+- `date`: UTC, ISO 8601, the same for the whole measure. `commit`: the short hash of `HEAD`.
+- `scenario`: the `.feature` path, a colon, the scenario's title (`features/cart.feature:Empty cart is refused`), plus the example number for a `Scenario Outline`. Not the line number: it moves when the file is edited, and the scenario would lose its history. Quote the field as CSV requires.
+- `duration_ms`: keep the decimals the runner gives. A fast scenario rounded to a whole number shows no change.
+
+With the option `--record`, it writes the same content to a new file `docs/performance/<date>-<commit>.csv` (`2026-12-20T140211Z-4a5be8a.csv`) instead. It never rewrites an existing file.
+
+If the runner cannot repeat scenarios in one process, start one process per pass and say in the file that defines the command that its times include the start-up.
+
+A scenario that fails, in any pass, is not measured: the command names it on the error output, measures the others, and exits with an error at the end. It writes no line for it.
+
+### The CI job
+
+Add it to the CI the project already uses, GitHub Actions or GitLab CI. If the project has none, ask the team which one before adding it.
+
+- It runs at each push on the main branch (the project's real one: read its name, do not assume `main`), after the tests, on a fixed runner image (`ubuntu-24.04`, not `ubuntu-latest`): a new image changes the numbers.
+- It runs the command with `--record`, commits the new file and pushes it, with a message that keeps the push from starting CI again (`[skip ci]`). On GitHub Actions, commit as `github-actions[bot]` with the address `41898282+github-actions[bot]@users.noreply.github.com`, copied exactly: another number is another account.
+- It has the right to write to the repository, and no other right.
+- Two merges close together must both be recorded: run one measure at a time without cancelling the running one, and pull with rebase before pushing. A GitHub Actions concurrency group keeps a single waiting run by default: tell the team that with three merges close together, the middle one may have no record.
+
+Then tell the team what it has to check itself: that the job may push to the main branch. A protected branch refuses it until the team allows it.
+
+### Check it
+
+Run the command locally, without `--record`:
+
+1. three times on the code as it is. Every passing scenario has a line and both numbers are above zero. The spread between the three is the noise;
+2. once with the code under test slowed down on purpose, in a temporary copy of the project, by about the duration of a typical scenario. The change must stand out of the noise. If it does not, the command measures something else than the code: find what, and fix it before going on.
+
+Show the team the noise and the slowdown that was detected.
+
+## 3. Measure and compare
+
+Run the command locally, without `--record`. Read the two latest files of `docs/performance/`, by the date in their name.
+
+Show one table, one row per scenario:
+
+| Scenario | Time, previous record | Time, last record | Change | Memory, previous record | Memory, last record | Change | Local time | Local memory |
+
+- The change is computed between the two recorded measures only. Never compute one between a local measure and a recorded one: the machines differ. Say so under the table.
+- A scenario present in one record only is shown as new or removed, with no change.
+- With fewer than two records, say so and show what there is.
+- Give the date and commit of each record, and the branch and commit of the local measure.
+
+Show the numbers and stop there. Do not call a change a regression or an improvement, and do not propose a fix: the team judges. If it asks why a scenario changed, look at the commits between the two records.
+
+Do not commit unless asked.
