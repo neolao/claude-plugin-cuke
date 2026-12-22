@@ -19,6 +19,8 @@ Only scenarios the team approved are built. If nothing in the session or in the 
 
 Read the ticket the scenarios come from when you can reach it: it says why, which the scenarios do not.
 
+Then look for what others will depend on and that neither the scenarios, the ticket nor the project settles: the route, the parameters and the error format of an API, the name and the options of a command, the format of a file. Ask the team before implementing, in one round, with the option you recommend for each. Once clients use a contract, changing it breaks them, so it is not reported afterwards as a choice already made.
+
 ## 2. Make sure the scenarios can run
 
 Find how the project runs its scenarios and its unit tests: the manifest, the CI configuration, the README. Run the suite once before changing anything and note the result: it is the starting state the final result is compared with.
@@ -63,6 +65,8 @@ Run the whole suite one last time, with the runner's report written to a file, a
 
 ## 6. Report
 
+Before writing it, open every `path:line` you are about to cite and correct the ones that moved: the review cited them before the fixes changed the files.
+
 End with one message that the team can paste into a pull request description:
 
 1. **Scenarios**: each one built, with its result in the last run, and where its evidence is (the report file, the video).
@@ -75,7 +79,7 @@ Do not commit unless asked.
 
 ## When a scenario must change
 
-A scenario is the team's. You never edit a file under `features/` on your own, not to make a test pass, not to fix a typo.
+A scenario is the team's. You never edit a `.feature` file on your own, not to make a test pass, not to fix a typo.
 
 When a scenario is wrong or cannot be implemented as written:
 

@@ -34,7 +34,7 @@ Give each one the scope, the context, and the contract below, copied in full.
 >
 > For each finding:
 >
-> - **Where**: `path:line`, a line you read.
+> - **Where**: `path:line`. Take the number from `grep -n` on the text of the line, run just before you write the finding: never count lines yourself.
 > - **What**: the defect, in one sentence.
 > - **Consequence**: what concretely goes wrong, as a scenario: this input or this state, then this wrong result, this failure, or this cost for whoever changes the code next. A finding with no concrete consequence is not reported.
 > - **Level**:
@@ -51,7 +51,7 @@ Give each one the scope, the context, and the contract below, copied in full.
 
 The agents can be wrong. Before returning anything:
 
-1. **Re-read each finding of high or medium level at the line it cites.** Drop the one the code does not support, and count it.
+1. **Re-read each finding of high or medium level at the line it cites.** Drop the one the code does not support, and count it. When the defect is real but the line is wrong, correct the line. Check the line of the low findings too.
 2. **Merge duplicates**: the same defect at the same place reported by two agents becomes one finding, at the highest level given.
 3. Keep the doubts as they are.
 

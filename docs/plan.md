@@ -1,6 +1,6 @@
 # cuke plugin implementation plan
 
-Status: **in progress**. Steps 1 and 2 are done. Steps 3 and 4 are written and pass `claude plugin validate --strict`, but have not been run on the sample project yet.
+Status: **in progress**. Steps 1 to 4 are done.
 
 ## 1. Purpose
 
@@ -59,7 +59,7 @@ The team does not take a green result on trust: each test run leaves evidence it
 
 `/cuke:build` and `/cuke:status` produce this evidence at each run and attach it to the scenario on the dashboard. Videos are not committed to the repository: they are too heavy and are replaced at each run.
 
-A scenario is the team's. When `/cuke:build` finds that a scenario is wrong or cannot be implemented as written, it stops, shows the change it proposes, and waits for explicit approval in the session before touching the file under `features/`. Every scenario changed this way is listed in its final message.
+A scenario is the team's. When `/cuke:build` finds that a scenario is wrong or cannot be implemented as written, it stops, shows the change it proposes, and waits for explicit approval in the session before touching the `.feature` file. Every scenario changed this way is listed in its final message.
 
 ## 5. Diagrams
 
