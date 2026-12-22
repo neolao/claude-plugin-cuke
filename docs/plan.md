@@ -1,148 +1,171 @@
-# Plan de réalisation du plugin cuke
+# cuke plugin implementation plan
 
-Statut : **proposé, en attente de validation**.
+Status: **proposed, awaiting approval**.
 
-## 1. Le parcours
+## 1. Purpose
 
-```mermaid
-flowchart LR
-  init["/cuke:init<br/>stack, langue, runner"] --> discover["/cuke:discover<br/>interview → .feature @à-valider"]
-  discover --> refine["/cuke:refine<br/>relecture du Gherkin"]
-  refine --> human{{"L'équipe passe le tag<br/>@à-valider → @validé"}}
-  human --> build["/cuke:build<br/>boucle TDD"]
-  build --> status["/cuke:status"]
-  build --> arch["/cuke:arch<br/>C4 SVG + règles"]
-  build --> audit["/cuke:audit<br/>perf, sécu, mutation"]
+cuke is for a team of developers who no longer write the code themselves. Claude writes it; the team controls quality.
+
+- The team states what the software must do through Gherkin scenarios. Claude writes the tests that run them; the team verifies those tests, and verifies that they really ran: a test report, and for a user interface a video of each scenario.
+- The agents are responsible for everything that makes code good: SOLID, architecture, security, performance, readability, test quality.
+- At any time, the team can check that the project is well structured and well written, without writing it: diagrams drawn from the real code, and a quality report.
+- Performance is measured, not estimated: execution time and memory use are recorded with their date after each implementation, so the team can compare them over time.
+- Team members work in parallel, so the project state and each member's work in progress are visible to all on one live dashboard, which nobody edits by hand.
+- The team's work items live in its own tracker (GitHub, GitLab, Jira). The plugin keeps no backlog and no task list in the repository.
+
+## 2. Commands
+
+| Command | When | What it does | What the team gets |
+|---|---|---|---|
+| `/cuke:discover <ticket>` | A new need | Reads the ticket, interviews the team on what it leaves open, writes the scenarios, has them reviewed by `gherkin-reviewer`, then stops and waits for the team's explicit approval in the session. | `features/*.feature` |
+| `/cuke:build` | Scenarios approved | Implements the approved scenarios test first, then runs the review agents and fixes their findings until none of high or medium level remains. Refreshes the architecture diagrams the change made stale, then measures performance locally and shows it next to the last recorded measure. | Code, passing scenarios, the performance comparison, the list of findings left open |
+| `/cuke:status` | Any time | Runs the project's tests and lists each scenario with its result. | Which scenarios pass, fail, or have no step definitions, with the evidence of each run |
+| `/cuke:perf` | Once per project, then any time | The first time, adds to the project the measurement command and the CI job that records a measure at each merge. Afterwards, measures locally and shows the result next to the recorded measures. | The measurement in CI; a local measure on demand |
+| `/cuke:dashboard` | Once per project, then any time | The first time, creates the project's dashboard artifact and commits its link in the project. Afterwards, rebuilds the artifact's data from the repository. | The dashboard, live |
+| `/cuke:arch` | Any time | Reads the code and draws its real structure: one diagram per question (what it is made of, who depends on whom, what happens during a given scenario, which data). | `docs/architecture/*.md` + `*.svg` |
+| `/cuke:audit` | Any time | Runs every review agent on the whole project (or a path) and reports the findings by level. Fixes nothing. On request, creates a ticket in the team's tracker for the findings the team picks. | a new dated file in `docs/quality/` |
+
+`/cuke:discover` and `/cuke:build` follow the life of a need. The other five are the team's control: they can be run on any project state and change no code.
+
+A ticket is given as a link, an identifier, or pasted text. The commands read and create tickets with what the session already has: the `gh` or `glab` CLI, or a connector for Jira. The plugin ships no tracker integration of its own; when the session cannot reach the tracker, the command asks for the ticket text and hands back the text of the tickets to create.
+
+Findings that `/cuke:build` leaves open are listed in its final message, ready for the pull request description. They are not stored in the repository.
+
+## 3. Agents
+
+| Agent | Role |
+|---|---|
+| `gherkin-reviewer` | Checks scenarios: one behaviour each, observable outcome, no implementation detail, no contradiction between scenarios. |
+| `tdd-implementer` | Implements one scenario test first: failing step definitions and unit tests, then the code that makes them pass. |
+| `review-tests` | Each test can fail, checks the behaviour the scenario states, and does not restate the code. Also checks that a test reads easily: the team verifies the tests itself, this review prepares that reading and does not replace it. |
+| `review-architecture` | Module boundaries, dependency direction, responsibilities in the right place. |
+| `review-solid` | The five SOLID principles. |
+| `review-security` | Injections, missing access control, secrets, dangerous primitives. |
+| `review-performance` | N+1 queries, quadratic loops on large collections, blocking I/O on hot paths. |
+| `review-readability` | Naming, tangled control flow, duplication, needless complexity, comments. |
+
+All review agents are read-only and share one finding format: `file:line`, what is wrong, the concrete consequence, a level (high, medium, low). `/cuke:build` and `/cuke:audit` both use them; only `/cuke:build` fixes.
+
+The agents read the project to find its stack and its test commands. The plugin holds no per-stack configuration.
+
+## 4. Test evidence
+
+The team does not take a green result on trust: each test run leaves evidence it can look at.
+
+- **Every scenario**: the runner's report, with each step and its result.
+- **A scenario that drives a user interface**: a video of its execution, recorded by the browser automation tool of the project (Playwright records one per test).
+
+`/cuke:build` and `/cuke:status` produce this evidence at each run and attach it to the scenario on the dashboard. Videos are not committed to the repository: they are too heavy and are replaced at each run.
+
+A scenario is the team's. When `/cuke:build` finds that a scenario is wrong or cannot be implemented as written, it stops, shows the change it proposes, and waits for explicit approval in the session before touching the file under `features/`. Every scenario changed this way is listed in its final message.
+
+## 5. Diagrams
+
+The diagram rules are adapted from the `schema` skill of the `neolao` plugin, copied into this plugin (the plugin cannot assume `neolao` is installed) and translated to English:
+
+- A diagram answers one question, written in one sentence before drawing.
+- The diagram type follows the question: bricks (what it is made of, who depends on whom), classes, entities, sequence, flow, states, tree.
+- At most nine elements and twelve links; beyond that, an overview plus a zoom.
+- Nothing invented: every element and link is observed in the code. In the page next to the diagram, each link cites the file and line that prove it, so the team can check a link without searching.
+- SVG computed from a written layout plan kept as a comment in the file, following one graphic charter. No Mermaid, no PlantUML: they place the elements themselves.
+- No information carried by colour alone.
+
+`/cuke:arch` writes each diagram as an `.svg` next to a Markdown page that states the question and explains the answer in text.
+
+## 6. Performance record
+
+**What is measured.** Each scenario, run through the project's own BDD runner: its execution time and the peak memory of the process that runs it. Scenarios are the unit because the team already reads them, and every implementation adds or changes some.
+
+**How.** The measurement is a command committed in the target project, written in the project's stack with the project's tools, so that two measures taken months apart are produced the same way. Each scenario is run several times and the median is kept.
+
+**Where it runs.** Recorded measures are taken in CI only, at each merge on the main branch, so that they always come from the same kind of machine. `/cuke:perf` adds the measurement command and the CI job to the project the first time. Run locally, by `/cuke:perf` or at the end of `/cuke:build`, the measurement is shown next to the last recorded one as an indication, and is not recorded: a laptop and a CI runner do not give comparable numbers.
+
+**Where it is kept.** `docs/performance/`, one new file per measure, committed by the CI job, named by date and commit (`2026-12-20T140211Z-4a5be8a.csv`), one line per scenario, never rewritten. One file per measure rather than one shared history file, so that two measures never touch the same file.
+
+```
+date,commit,scenario,duration_ms,peak_memory_kb
+2026-12-20T14:02:11Z,4a5be8a,features/cart.feature:12,184,65212
 ```
 
-Ce schéma montre l'ordre des commandes et le seul moment où l'humain intervient : le passage du tag. Claude n'a jamais le droit de poser `@validé` (voir §4).
+**Comparison.** The plugin shows, per scenario, the change in time and memory from one recorded measure to the next, as numbers and as curves on the dashboard. It sets no threshold and never calls a change a regression: the team judges.
 
-## 2. Arborescence du dépôt
+`review-performance` keeps reading the code for defects a measure does not show at today's data volume (N+1 queries, quadratic loops).
+
+## 7. Dashboard
+
+**One Claude artifact per project.** The dashboard is a Claude artifact with a shared database, opened by the whole team. The page updates live when its data changes, so it shows the work in progress of each member as it happens, not only what has been pushed.
+
+**Fed by the sessions.** The commands write to the artifact's database as they run:
+
+| Block | Written by | When |
+|---|---|---|
+| Work in progress: who, which ticket, which scenario, which phase, last test result | `/cuke:build` | at each phase change |
+| Scenarios, their result and their evidence (report, video for a user interface) | `/cuke:status`, `/cuke:build` | at each test run |
+| Quality findings by level | `/cuke:audit` | at the end of the audit |
+| Execution time and memory over time, per scenario | any command, from the files CI committed in `docs/performance/` | when it runs |
+| Architecture diagrams | `/cuke:arch` | at each drawing |
+
+Every record carries its date, author, branch and commit. The page shows the main branch by default and each branch in progress next to it, so a stale block and an unmerged result are both visible.
+
+**A view, not the source.** The repository stays the source for what lasts: `features/`, `docs/performance/`, `docs/quality/`, `docs/architecture/`. Each audit writes a new dated file in `docs/quality/`, for the same reason as the performance record. `/cuke:dashboard` can rebuild the artifact's data from the repository at any time. Only the work in progress exists in the artifact alone.
+
+**What it requires.**
+
+- The team is in one Claude organization, and the artifact's owner shares it with the team once, by hand: the plugin cannot change sharing.
+- The artifact's link is committed in the target project, in `.cuke/dashboard.json`, so that every session finds it. It is the only file the plugin adds for its own use.
+- A session without the artifact tools keeps working; the command says its results were not sent to the dashboard.
+
+Charts follow the same rule as diagrams: no information carried by colour alone.
+
+## 8. Repository layout
 
 ```
 claude-plugin-cuke/
-├── .claude-plugin/marketplace.json     # marketplace "cuke", source "./plugin"
-├── plugin/                             # le plugin seul : c'est ce qui est installé
-│   ├── .claude-plugin/plugin.json
-│   ├── skills/                         # une skill par commande /cuke:<nom>
-│   │   ├── init/SKILL.md
-│   │   ├── discover/SKILL.md
-│   │   ├── refine/SKILL.md
-│   │   ├── build/SKILL.md
-│   │   ├── status/SKILL.md
-│   │   ├── arch/SKILL.md
-│   │   └── audit/SKILL.md
-│   ├── agents/
-│   │   ├── gherkin-reviewer.md
-│   │   ├── tdd-implementer.md
-│   │   ├── architect.md
-│   │   ├── perf-auditor.md
-│   │   ├── security-auditor.md
-│   │   └── test-critic.md
-│   ├── hooks/hooks.json
-│   ├── scripts/
-│   │   ├── lib/                        # json, yaml (sous-ensemble), chemins, horodatage, config
-│   │   ├── hooks/                      # tdd-guard, validation-gate, arch-refresh, final-gate, session-status
-│   │   ├── detect-stack.sh
-│   │   ├── feature-index.sh            # .feature → JSON (scénarios, tags, lignes)
-│   │   ├── run-tests.sh                # lance le runner, normalise le rapport dans .cuke/state/
-│   │   ├── status.sh
-│   │   └── arch/                       # graphe de dépendances → C4-PlantUML → SVG, règles
-│   ├── bin/cuke                        # point d'entrée unique, sur le PATH de l'outil Bash
-│   ├── adapters/                       # une stack = un dossier ; le cœur ne connaît aucune stack
-│   │   ├── node-ts/adapter.yml
-│   │   ├── python/adapter.yml
-│   │   ├── jvm/adapter.yml
-│   │   └── go/adapter.yml
-│   └── templates/                      # config.yml, budgets.yml, architecture.yml, ADR, step NFR
-├── tests/
-│   ├── bats/                           # un fichier par script de hook et par lib
-│   ├── fixtures/                       # entrées JSON de hook, projets factices par stack
-│   └── helpers/
-├── examples/catalogue-api/             # petite API de bout en bout
-├── .github/workflows/ci.yml
-├── README.md                           # pour l'équipe non-dev, en français
-└── CONTRIBUTING.md                     # pour les devs
+├── .claude-plugin/
+│   ├── marketplace.json
+│   └── plugin.json
+├── skills/
+│   ├── discover/SKILL.md
+│   ├── build/SKILL.md
+│   ├── status/SKILL.md
+│   ├── perf/SKILL.md
+│   ├── dashboard/SKILL.md
+│   ├── arch/
+│   │   ├── SKILL.md
+│   │   └── references/          # graphic charter, one file per diagram type
+│   └── audit/SKILL.md
+├── agents/                      # the eight agents of §3
+├── .github/workflows/ci.yml     # claude plugin validate --strict
+├── docs/plan.md
+└── README.md
 ```
 
-Le plugin vit dans `plugin/` et non à la racine : sinon l'installation copierait aussi `tests/` et `examples/` dans le cache de chaque utilisateur.
+No hooks and no scripts in the plugin; no backlog in the target project, and one file of its own there: the dashboard link.
 
-## 3. Ce que l'initialisation crée dans le projet cible
+## 9. Out of the first version
 
-```
-.cuke/
-├── config.yml          # langue, tags, stack, commandes, chemins prod/tests, fenêtre TDD
-├── budgets.yml         # budgets NFR versionnés
-├── architecture.yml    # couches et dépendances autorisées
-└── state/              # généré, ignoré par git : derniers résultats, scénario en cours, verrous
-features/
-docs/architecture/      # *.puml générés + *.svg
-docs/adr/               # 0001-adopter-cuke.md, …
-docs/reports/
-```
+- Performance thresholds, blocking or not: the record shows the changes, the team judges them.
+- Load testing (k6) and security scanning by tools (ZAP).
+- Mutation testing.
+- Validating a proposed architecture before the code is written: the team checks the architecture as built, with `/cuke:arch`.
+- Approving scenarios through a pull request: approval is given in the session.
 
-Extrait de `config.yml` :
+## 10. Open points
 
-```yaml
-language: fr
-tags:
-  pending: "@à-valider"     # en : "@to-approve"
-  approved: "@validé"       # en : "@approved"
-  nfr: ["@performance", "@sécurité", "@accessibilité"]
-stack: node-ts
-commands:
-  bdd: "npx cucumber-js --format json:.cuke/state/bdd.json"
-  unit: "npx vitest run --reporter=json --outputFile=.cuke/state/unit.json"
-paths:
-  production: ["src/**"]
-  tests: ["tests/**", "features/**", "**/*.test.ts"]
-tdd:
-  red_window_minutes: 15
-```
+1. Not verified: that a member's session can write to an artifact owned by another member. The artifact tools say contributors can; to be tested with two accounts at step 7, before building on it.
+2. Not verified: that the dashboard artifact can store one video per scenario. The artifact tools list video among the files a page can store; the size limits are unknown. If they are too low, the videos stay with the CI run and the dashboard links to them.
 
-## 4. Mécanismes des gates
+## 11. Steps and commits
 
-| Hook | Événement | Règle | Réponse |
-|---|---|---|---|
-| TDD guard | PreToolUse `Write\|Edit\|MultiEdit` | Un fichier sous `paths.production` ne s'écrit que si (a) l'appelant est l'agent `cuke:tdd-implementer` (champ `agent_type` de l'entrée du hook) et (b) le dernier passage de `cuke test`, de moins de `red_window_minutes`, a un test rouge lié à ce fichier, ou bien il est vert et le scénario en cours est en phase refactor. « Lié » : le test en échec correspond au fichier par la convention de nommage de l'adapter, ou c'est un step du scénario en cours. | `permissionDecision: deny` et un message qui dit quoi faire : « Aucun test rouge pour src/cart.ts depuis 15 min. Écris d'abord tests/cart.test.ts, lance `cuke test`, puis réessaie. » |
-| Gate de validation | PreToolUse `Write\|Edit\|MultiEdit` | (1) Aucune écriture de step definition ou de code de production si le scénario en cours (`cuke start <fichier>:<ligne>`) n'est pas `@validé`. (2) Claude ne peut ni ajouter le tag `@validé` dans un `.feature`, ni modifier le corps d'un scénario déjà validé : un changement du contrat repasse par l'équipe. | deny + message |
-| Archi incrémentale | PostToolUse `Write\|Edit` sur la production | Marque le composant touché comme modifié, puis régénère en tâche de fond (`async: true`) après un délai sans nouvelle édition (debounce, verrou dans `.cuke/state/`). | rien de bloquant |
-| Gate final | Stop | Bloque si un scénario `@validé` est rouge, si une règle d'archi est violée, si un budget est dépassé, ou si du code de production a changé depuis le dernier `cuke test` (résultats périmés). Lit seulement `.cuke/state/` : il ne lance pas les tests. Si `stop_hook_active` est vrai et que rien n'a changé depuis le blocage précédent, il laisse finir avec un avertissement, pour éviter la boucle. | `decision: block` + raison |
-| Résumé | SessionStart | Affiche le résumé compact de `cuke status`. | `additionalContext` |
-
-Tous les hooks ne font rien si le projet n'a pas de `.cuke/config.yml`. Si `jq` manque, ils avertissent (`systemMessage`) et laissent passer, sans planter.
-
-**Limite connue** : le TDD guard voit Write et Edit, pas une écriture faite par l'outil Bash (`sed -i`, `cat >`). Je propose une détection au mieux des redirections vers un chemin de production dans PreToolUse `Bash`, sans promettre l'étanchéité. Le mutation testing de `test-critic` sert de second filet.
-
-## 5. Choix techniques à valider
-
-1. **Langage des scripts : bash compatible 3.2 + `jq`**. Raisons : bash 3.2 est celui de macOS, `jq` démarre en quelques millisecondes, et rien n'est à installer côté Node ou Python. Le YAML de `.cuke/config.yml` est lu par un parseur awk limité à un sous-ensemble documenté (clés, maps imbriquées, listes de scalaires), testé par bats. Les hooks ne lisent pas `budgets.yml` : le gate final lit les résultats JSON produits par l'audit.
-2. **Adapters déclaratifs** : un `adapter.yml` par stack (fichiers de détection, runner BDD, test unitaire, mutation, extraction du graphe de dépendances, convention test ↔ fichier). Premier jeu :
-
-   | Stack | BDD | Unitaire | Mutation | Graphe de dépendances |
-   |---|---|---|---|---|
-   | node-ts | @cucumber/cucumber (playwright-bdd si UI web) | vitest | Stryker | dependency-cruiser |
-   | python | pytest-bdd | pytest | mutmut | grimp ou pydeps |
-   | jvm | cucumber-jvm + JUnit 5 | JUnit 5 | PIT | jdeps |
-   | go | godog | go test | gremlins | `go list -deps -json` |
-
-3. **C4** : le graphe de dépendances réel fournit le diagramme de composants. Le contexte et les conteneurs viennent du code (manifestes, docker-compose, clients HTTP) complétés par l'agent `architect` dans un fichier source versionné. Le format source est C4-PlantUML (`.puml`), rendu en SVG par `plantuml` local, sinon par l'image Docker `plantuml/plantuml`, sinon avertissement. Les règles de dépendances de `.cuke/architecture.yml` sont vérifiées par le cœur sur la liste d'arêtes JSON fournie par l'adapter : même vérificateur pour toutes les stacks.
-4. **NFR en Gherkin** : les steps citent une clé de budget et non un chiffre (« Alors le temps de réponse p95 reste dans le budget "catalogue.lecture" »). Les chiffres ne vivent que dans `budgets.yml`. `/cuke:init` installe les step definitions NFR de la stack, qui appellent k6, Lighthouse CI, ZAP baseline ou axe.
-5. **Tags accentués** (`@à-valider`, `@validé`, `@sécurité`) : à vérifier dès l'étape 2 sur chaque runner (expressions de tags de cucumber-js, behave, godog). En cas d'échec, l'adapter traduit le tag au moment de l'appel, sans changer ce que l'équipe écrit.
-6. **Comment l'équipe valide** : en éditant le tag elle-même (éditeur, interface web de GitHub sur une PR). La validation passe donc par la revue de la PR. Aucune commande Claude ne pose `@validé`.
-7. **Exemple** : `examples/catalogue-api`, une API Node/TypeScript (Fastify) de catalogue de produits, avec un scénario `@performance` et un `@sécurité`.
-8. **Tests du plugin** : bats-core (installé en CI par npm), shellcheck, `claude plugin validate --strict` ; CI sur `ubuntu-latest` et `macos-latest`, plus un job qui rejoue l'exemple de bout en bout.
-
-## 6. Étapes et commits
-
-| Étape | Contenu | Vérification |
+| Step | Content | Verification |
 |---|---|---|
-| 1 | Ce plan | validation |
-| 2 | Squelette, libs (json, yaml, chemins), `detect-stack`, adapters, `/cuke:init`, CI | bats sur la détection avec des projets factices par stack, `claude plugin validate` |
-| 3 | `feature-index`, `/cuke:discover`, `/cuke:refine`, `gherkin-reviewer`, gate de validation | bats sur le gate (tag posé par Claude, scénario validé modifié, scénario non validé) |
-| 4 | `run-tests`, `/cuke:build`, `tdd-implementer`, TDD guard, `test-critic` | bats sur le guard (pas de rouge, rouge non lié, rouge périmé, mauvais agent, refactor) |
-| 5 | Graphe, vérification des règles, C4-PlantUML, SVG, `/cuke:arch`, `architect`, hook PostToolUse avec debounce | bats sur le debounce et les règles |
-| 6 | `budgets.yml`, steps NFR, `/cuke:audit`, `perf-auditor`, `security-auditor`, gate final, SessionStart, `/cuke:status` | bats sur chaque cas de blocage du gate final et sur la sortie anti-boucle |
-| 7 | Exemple de bout en bout, README, CONTRIBUTING | job CI e2e |
+| 1 | This plan | approval |
+| 2 | `/cuke:discover`, `gherkin-reviewer`, CI | `claude plugin validate --strict`; run on a sample project |
+| 3 | `/cuke:build`, `tdd-implementer`, the six review agents | run on the sample project: scenarios pass, findings reported |
+| 4 | `/cuke:status`, `/cuke:audit` | run on the sample project |
+| 5 | `/cuke:perf`, the measurement command, its CI job, the local measure of `/cuke:build` | two merges on the sample project, two recorded measures compared |
+| 6 | `/cuke:arch`, charter and diagram types | diagrams of the sample project checked against the charter |
+| 7 | `/cuke:dashboard`, the artifact page, the writes from the other commands | two accounts working on the sample project, both visible live on the dashboard |
+| 8 | README | read by the team |
 
-Chaque étape finit par un commit, puis j'attends le go.
+Each step ends with a commit, then I wait for the go-ahead.

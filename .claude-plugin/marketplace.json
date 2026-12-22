@@ -1,14 +1,14 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "cuke",
-  "description": "Marketplace exposant le plugin cuke.",
+  "description": "Marketplace for the cuke plugin.",
   "owner": {
     "name": "neolao"
   },
   "plugins": [
     {
       "name": "cuke",
-      "description": "Plugin Claude Code cuke",
+      "description": "Claude Code plugin cuke",
       "source": "./"
     }
   ]

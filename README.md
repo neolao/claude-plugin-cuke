@@ -1,6 +1,6 @@
 # claude-plugin-cuke
 
-Plugin Claude Code `cuke`.
+Claude Code plugin `cuke`.
 
 ## Installation
 
