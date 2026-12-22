@@ -95,7 +95,8 @@ Show one table, one row per scenario:
 | Scenario | Time before | Time after | Change | Noise | Memory before | Memory after | Change | Noise |
 
 - "Before" is the mean of the two measures of the starting commit.
-- "Noise" is the difference between those two measures, for that scenario. Never one noise for the whole suite: a scenario that opens a browser varies by tens of milliseconds and would hide a change of 5 ms in all the others. Mark the changes larger than the noise of their scenario; the others say nothing, and say so.
+- "Noise" is, for time and for memory, the largest difference between those two measures among the scenarios of the same `.feature` file. Two values of one scenario can be equal by chance, which would make any change look real; one noise for the whole suite would let the scenarios that open a browser, which vary by tens of milliseconds, hide a change of 5 ms in all the others.
+- Show first the scenarios whose change is larger than their noise, and the new ones. Then say how many others changed less than their noise, which says nothing, and put the full table in a `<details>` block.
 - A scenario the change added has no "before": show it as new.
 - If the change touched the tests, say it: a difference can come from there and not from the application. If it touched the measurement command, copy the new one into the temporary folder, so that both sides are measured the same way; if it cannot run there, say so and show no change.
 - Give the starting commit, and the branch and commit of the current code with whether it has uncommitted changes.

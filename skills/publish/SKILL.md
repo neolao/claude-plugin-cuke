@@ -39,7 +39,7 @@ The file gives the `slug`. The dashboard is written with the Claude artifact too
 {"author": "", "branch": "", "commit": "", "date": "", "results": [{"feature": "", "rule": "", "title": "", "result": "passed", "message": "", "stepCount": 4, "videoAsset": "", "videoUrl": ""}]}
 ```
 
-`result` is `passed`, `failed`, `undefined`, `pending` or `skipped`. `message` only for a failure. For a video, upload the MP4 or WebM file (32 MiB at most) with `upload_asset` and store the `opaque_id` it returns in `videoAsset`. If the upload is refused, and the CI of the project keeps the video, store its `https://` address in `videoUrl`. Leave out the fields that have no value.
+`result` is `passed`, `failed`, `undefined`, `pending` or `skipped`. `message` only for a failure. Videos are sent only for the last run of a command, not for each run on the way: an artifact holds 5,000 files and 1 GiB, and a run of 14 scenarios takes about 7 MB. When the new document replaces one that named videos, delete those with `delete_asset` once it is written, if the session is allowed to. For a video, upload the MP4 or WebM file (32 MiB at most) with `upload_asset` and store the `opaque_id` it returns in `videoAsset`. If the upload is refused, and the CI of the project keeps the video, store its `https://` address in `videoUrl`. Leave out the fields that have no value.
 
 **Audit**: `audits/<date>-<commit>`, one per audit, the same name as its report in `docs/quality/`.
 

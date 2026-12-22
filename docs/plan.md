@@ -1,6 +1,6 @@
 # cuke plugin implementation plan
 
-Status: **in progress**. Steps 1 to 6 are done. Step 7 is written: a trial dashboard was fed with the records of the sample project by following the `publish` skill, and a write based on an outdated version was refused. A session started with `claude -p` has no artifact tools, so the commands have not fed it by themselves yet. Step 8 is written and waits for the team to read it. The CI job written by `/cuke:perf` has not run on a real forge yet.
+Status: **in progress**. Steps 1 to 6 are done. On the sample project, two tickets with a web page went from `/cuke:discover` to the end of `/cuke:build`, with a video of each page scenario and a measure before and after. Step 7 is written: a trial dashboard holds the records and the videos of the sample project, sent by following the `publish` skill. A session started with `claude -p` has no artifact tools, so the commands have not fed it by themselves yet. Step 8 is written and waits for the team to read it. The CI job written by `/cuke:perf` has not run on a real forge yet.
 
 ## 1. Purpose
 
@@ -163,7 +163,7 @@ No hooks and no scripts in the plugin; no backlog in the target project, and one
 ## 10. Open points
 
 1. Not verified with a second account: that a member's session can write to a dashboard owned by another member. Tested by simulating the roles on a trial artifact: a Contributor can write work and scenarios and cannot write the project settings, a Viewer can write nothing.
-2. A Contributor's session may be refused the upload of a video: the upload tool describes itself as limited to artifacts the user owns, with exceptions. A video was stored from the owner's session (WebM; the limit is 32 MiB a file, and the whole database holds 100 MB). If the upload is refused, the video stays with the CI run and the dashboard links to it.
+2. A Contributor's session may be refused the upload of a video: the upload tool describes itself as limited to artifacts the user owns, with exceptions. A video was stored from the owner's session (WebM; the limits are 32 MiB a file, 5,000 files and 1 GiB for an artifact; the 100 MB of the database hold the records, not the videos). If the upload is refused, the video stays with the CI run and the dashboard links to it.
 
 ## 11. Steps and commits
 

@@ -32,11 +32,11 @@ header { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end; justi
 h1 { font: 600 24px/1.2 var(--display); margin: 0; text-wrap: balance; }
 h2 { font: 600 16px/1.3 var(--display); margin: 0; }
 h3 { font: 600 14px/1.4 var(--body); margin: 0; }
-section { border-top: 2px solid var(--ink); padding: 16px 0 36px; display: grid; gap: 14px; }
+section { border-top: 2px solid var(--ink); padding: 16px 0 36px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .head { display: flex; flex-wrap: wrap; gap: 4px 16px; justify-content: space-between; align-items: baseline; }
 .source, .muted { color: var(--muted); font-size: 13px; }
 .mono { font-family: var(--display); font-size: 13px; }
-label { font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
+label { font-size: 13px; color: var(--muted); display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
 select { font: 14px var(--body); color: var(--ink); background: var(--panel); border: 1px solid var(--rule); border-radius: 4px; padding: 7px 10px; max-width: 100%; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 a { color: var(--accent); }
@@ -61,7 +61,8 @@ figure { margin: 0; background: var(--panel); border: 1px solid var(--rule); bor
 figure .canvas { overflow-x: auto; }
 figure img { display: block; max-width: none; }
 figure svg { display: block; width: 100%; height: auto; }
-video { width: 100%; max-width: 640px; }
+video { display: block; width: 100%; }
+.show-video { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
 .note { background: var(--alert-soft); color: var(--alert); padding: 10px 14px; border-radius: 4px; font-size: 14px; }
 [hidden] { display: none !important; }
 </style>
@@ -172,17 +173,31 @@ function drawScenarios() {
     if (name !== group) { group = name; body.append(el("tr", { class: "group" }, el("th", { colspan: "3", scope: "colgroup" }, name))); }
     const result = text(row.result);
     const known = ["passed", "failed", "undefined", "pending", "skipped"].includes(result) ? result : "pending";
+    const video = videoRow(row);
     body.append(el("tr", {},
       el("td", {}, el("span", { class: `tag ${known}` }, result)),
       el("td", {}, text(row.title), row.message ? el("div", { class: "muted mono" }, text(row.message)) : null),
-      el("td", {}, evidence(row))));
+      el("td", {}, evidence(row, video))));
+    if (video) body.append(video);
   }
   $("scenarios").replaceChildren(el("div", { class: "scroll" }, el("table", {},
     el("thead", {}, el("tr", {}, el("th", {}, "Result"), el("th", {}, "Scenario"), el("th", {}, "Evidence"))), body)));
 }
-function evidence(row) {
-  if (/^[\w-]+$/.test(text(row.videoAsset))) {
-    return el("details", {}, el("summary", {}, "Video"), el("video", { controls: "", preload: "none", src: `/_blob/${row.videoAsset}` }));
+// The video takes the full width, under its scenario: the text recorded beside the page must be readable.
+function videoRow(row) {
+  if (!/^[\w-]+$/.test(text(row.videoAsset))) return null;
+  return el("tr", { hidden: "" }, el("td", { colspan: "3" }, el("video", { controls: "", preload: "none", src: `/_blob/${row.videoAsset}` })));
+}
+function evidence(row, video) {
+  if (video) {
+    const button = el("button", { type: "button", class: "show-video", "aria-expanded": "false" }, "Show video");
+    button.addEventListener("click", () => {
+      video.hidden = !video.hidden;
+      if (video.hidden) video.querySelector("video").pause();
+      button.setAttribute("aria-expanded", String(!video.hidden));
+      button.textContent = video.hidden ? "Show video" : "Hide video";
+    });
+    return button;
   }
   if (text(row.videoUrl).startsWith("https://")) return el("a", { href: row.videoUrl, rel: "noopener" }, "Video in CI");
   return el("span", { class: "muted" }, `${list(row.steps).length || text(row.stepCount) || "?"} steps`);
@@ -275,7 +290,20 @@ function drawArch() {
 
 function draw() {
   if (COLLECTIONS.every((name) => data[name] === null)) return;
-  drawBranches(); drawHeader(); drawWork(); drawScenarios(); drawQuality(); drawPerf(); drawArch();
+  drawBranches(); drawHeader(); drawWork();
+  drawIfChanged("scenarios", drawScenarios);
+  drawIfChanged("audits", drawQuality);
+  drawIfChanged("performance", drawPerf);
+  drawIfChanged("diagrams", drawArch);
+}
+// Members write at any time: redrawing a section for a change made elsewhere would close the video or the list someone has open.
+const drawn = {};
+function drawIfChanged(name, drawSection) {
+  const documents = name === "performance" ? data[name] : onBranch(name);
+  const state = JSON.stringify([chosenBranch, mainBranch(), documents, name === "diagrams" ? data[name] : null]);
+  if (drawn[name] === state) return;
+  drawn[name] = state;
+  drawSection();
 }
 function notice(words) { $("notice").textContent = words; $("notice").hidden = !words; }
 
