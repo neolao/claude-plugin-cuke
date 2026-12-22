@@ -67,14 +67,14 @@ Show the team the noise and the slowdown that was detected.
 
 ## 3. Measure and compare
 
-Run the command locally, without `--record`. Read the two latest files of `docs/performance/`, by the date in their name.
+Run the command locally, without `--record`. Read the two latest files of `docs/performance/` in full, by the date in their name. Do not filter them: a scenario missing from a filtered output is not missing from the record.
 
 Show one table, one row per scenario:
 
 | Scenario | Time, previous record | Time, last record | Change | Memory, previous record | Memory, last record | Change | Local time | Local memory |
 
 - The change is computed between the two recorded measures only. Never compute one between a local measure and a recorded one: the machines differ. Say so under the table.
-- A scenario present in one record only is shown as new or removed, with no change.
+- A scenario present in one record only is shown as new or removed, with no change. A scenario in neither record has never been recorded: show its local numbers, and `not recorded yet` in the other columns.
 - With fewer than two records, say so and show what there is.
 - Give the date and commit of each record, and the branch and commit of the local measure.
 

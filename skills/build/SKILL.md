@@ -67,7 +67,7 @@ Run the whole suite one last time, with the runner's report written to a file, a
 
 Then, when the project has pages in `docs/architecture/`, invoke the `cuke:arch` skill to refresh those the change made stale. When it has none, do not create them here.
 
-Then, when the project has a performance record, do step 3 of `/cuke:perf` (invoke the `cuke:perf` skill) on the scenarios built. When it has none, say in the final message that `/cuke:perf` sets it up; do not set it up here.
+Then, when the project has a performance record, do step 3 of `/cuke:perf` (invoke the `cuke:perf` skill) on **all** the scenarios of the project, not only those just built: the ones that existed before are those the change can slow down. When it has none, say in the final message that `/cuke:perf` sets it up; do not set it up here.
 
 ## 6. Report
 
