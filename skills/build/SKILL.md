@@ -29,7 +29,18 @@ Find how the project runs its scenarios and its unit tests: the manifest, the CI
 
 If the project has no scenario runner yet, set up the standard Cucumber implementation for its stack, with the smallest configuration that runs one scenario, and say what you added. If the stack offers several serious choices, ask the team.
 
-For scenarios that drive a user interface, the steps drive the real interface through the project's browser automation tool, with video recording turned on, one video per scenario. Set this up the same way if it is missing.
+For scenarios that drive a user interface, the steps drive the real interface through the project's browser automation tool. Set this up the same way if it is missing. Two things to settle in that setup:
+
+- **A recorded run**: a second command, or an option of the first, that runs the scenarios with one video each. The other runs record nothing and stay fast.
+- **The browser tool is loaded only by the scenarios that use it.** Loaded with all the step definitions, it adds its own memory to the measure of every other scenario.
+
+A video is evidence for a person who has not seen the test. At the speed of a test, a scenario lasts about one second and nothing can be followed. In the recorded run:
+
+- the whole scenario, tables included, is shown in a panel beside the page, with the current step highlighted. The panel covers nothing of the page, and the steps cannot read it (a closed shadow root, in a browser);
+- each action is slow enough to be seen: the text typed appears before it is submitted, and the element about to be clicked is marked;
+- the final state stays visible for two seconds.
+
+These additions live in the recording setup, never in the step definitions or in the application.
 
 ## 3. Implement, one scenario at a time
 
@@ -57,13 +68,16 @@ When every scenario passes, invoke the `cuke:review` skill on the whole change, 
 - **After three rounds** with such findings still coming, stop and show the team what remains: a loop that does not converge needs a decision, not a fourth round.
 - **A finding you believe wrong**, or one whose fix would change what a scenario states: show it to the team, do not drop it and do not apply it.
 - **Low findings** are not fixed here. They go in the final message.
+- **Code changed later**, during step 5 for example, is reviewed too: invoke `cuke:review` on it before the final message. No code reaches the team unreviewed.
 
 ## 5. Leave the evidence
 
-Run the whole suite one last time, with the runner's report written to a file, and the videos for the scenarios that drive a user interface.
+Run the whole suite one last time, with the runner's report written to a file. When scenarios drive a user interface, do the recorded run as well: both must pass.
+
+Then look at the videos yourself: extract a few images from each one, the last one included, and check that they show the steps and the outcome the scenario states. A video that shows nothing useful is not evidence: fix the recording.
 
 - The report and the videos are not committed. Make sure the folder they go to is ignored by git.
-- Never report a result you did not get from this last run.
+- Never report a result you did not get from this last run. If the code changes after it, run it again.
 
 Then, when the project has pages in `docs/architecture/`, invoke the `cuke:arch` skill to refresh those the change made stale. When it has none, do not create them here.
 
@@ -78,7 +92,7 @@ End with one message that the team can paste into a pull request description:
 1. **Scenarios**: each one built, with its result in the last run, and where its evidence is (the report file, the video).
 2. **Scenarios changed**: each one, what changed, and that the team approved it. "None" when none.
 3. **Suite**: the command, and the totals before and after.
-4. **Performance**: the table from `/cuke:perf`, when the project has a record.
+4. **Performance**: the table from `/cuke:perf`, when the project has a record. Say above it that the change shown is between two measures recorded before this work, and that this work will be recorded at its merge.
 5. **Architecture**: the pages refreshed, and what changed in the structure.
 6. **Review**: how many findings were fixed, by level; the findings dropped as wrong, one line each.
 7. **Left open**: the low findings, and anything that stopped the loop, each with `path:line`.

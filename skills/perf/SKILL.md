@@ -27,7 +27,7 @@ What it does:
 1. List the scenarios, or those of the file given as argument.
 2. **Time, measured warm.** In a single process, run the scenarios one after the other through the BDD runner, and repeat the whole pass: 30 passes, or as many as fit in 10 seconds per scenario, never fewer than 5. Drop the first third of the passes, keep the median of the others. `duration_ms` is the time of the scenario's steps and hooks as the runner reports it.
    A new process per run would measure the start of the runtime and of the framework: on a small API, about 190 ms of start-up hid a scenario of 2 ms, and a search made 5 ms slower did not show.
-3. **Memory, measured apart.** Run each scenario alone in its own process, 3 times, and keep the median. `peak_memory_kb` is the peak resident memory of the process that executes the code under test, as the operating system reports it. When a wrapper starts another process, measure the one that does the work. The runtime itself is part of the number: only the change between two measures means something.
+3. **Memory, measured apart.** Run each scenario alone in its own process, 3 times, and keep the median. `peak_memory_kb` is the peak resident memory of the process that executes the code under test, as the operating system reports it. When a wrapper starts another process, measure the one that does the work. The runtime itself is part of the number: only the change between two measures means something. A tool that only some scenarios need, such as browser automation, must not be loaded for the others: it would add its memory to theirs.
 4. No video, no debug output, no report file: a measure must not overwrite the evidence of the last test run.
 5. Print the result as CSV on the standard output, with this header:
 

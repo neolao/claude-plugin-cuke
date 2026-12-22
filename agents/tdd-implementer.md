@@ -32,7 +32,7 @@ For findings, the same loop: a finding that is wrong behaviour gets the test tha
 - The expected value comes from the scenario, written as a literal. Never recompute it with the logic the code uses.
 - Replace by a double only what the test cannot own: the clock, the network, a third-party service. Not the project's own classes.
 - One reason to fail per test, and a name that says which behaviour broke.
-- For a scenario that drives a user interface, the steps drive the real interface with the project's browser automation tool, video recording on.
+- For a scenario that drives a user interface, the steps drive the real interface with the project's browser automation tool. A step definition contains nothing for the video: no pause, no highlight. That belongs to the recording setup.
 
 ## What you never do
 

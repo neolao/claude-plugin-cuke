@@ -55,7 +55,7 @@ The agents read the project to find its stack and its test commands. The plugin 
 The team does not take a green result on trust: each test run leaves evidence it can look at.
 
 - **Every scenario**: the runner's report, with each step and its result.
-- **A scenario that drives a user interface**: a video of its execution, recorded by the browser automation tool of the project (Playwright records one per test).
+- **A scenario that drives a user interface**: a video of its execution, recorded by the browser automation tool of the project (Playwright records one per test), in a run slowed down for a person: the scenario is shown beside the page with its current step highlighted, each action can be seen, and the final state stays visible. On the sample project, videos recorded at the speed of the tests lasted one second and showed nothing that could be checked.
 
 `/cuke:build` and `/cuke:status` produce this evidence at each run and attach it to the scenario on the dashboard. Videos are not committed to the repository: they are too heavy and are replaced at each run.
 

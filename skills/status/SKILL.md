@@ -12,7 +12,7 @@ Talk to the team in the language of the project's `.feature` files.
 
 ## 1. Run
 
-Find how the project runs its scenarios: the manifest, the CI configuration, the README. Run them, all of them or only the file or folder given as argument, with the runner's report written to a file, and the videos for the scenarios that drive a user interface when the project records them.
+Find how the project runs its scenarios: the manifest, the CI configuration, the README. Run them, all of them or only the file or folder given as argument, with the runner's report written to a file, and with the project's recorded run when it has one, for the videos of the scenarios that drive a user interface.
 
 If the project has no scenario runner, say so in one line, say that `/cuke:build` sets one up, and stop.
 
