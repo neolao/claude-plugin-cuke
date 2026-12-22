@@ -29,6 +29,8 @@ Find how the project runs its scenarios and its unit tests: the manifest, the CI
 
 If the project has no scenario runner yet, set up the standard Cucumber implementation for its stack, with the smallest configuration that runs one scenario, and say what you added. If the stack offers several serious choices, ask the team.
 
+The team, its CI and `/cuke:status` run the scenarios without you. When you set up or change how they run, put the full command where the project keeps its commands (a manifest script, a make target), or in the README when it keeps none: one short command that runs them all and writes the report.
+
 For scenarios that drive a user interface, the steps drive the real interface through the project's browser automation tool. Set this up the same way if it is missing. Two things to settle in that setup:
 
 - **A recorded run**: a second command, or an option of the first, that runs the scenarios with one video each. The other runs record nothing and stay fast.
@@ -79,7 +81,7 @@ Then look at the videos yourself: extract a few images from each one, the last o
 - The report and the videos are not committed. Make sure the folder they go to is ignored by git.
 - Never report a result you did not get from this last run. If the code changes after it, run it again.
 
-Then, when the project has pages in `docs/architecture/`, invoke the `cuke:arch` skill to refresh those the change made stale. When it has none, do not create them here.
+Then, when the project has pages in `docs/architecture/`, invoke the `cuke:arch` skill to refresh those the change made stale. When it has none, say in the final message that `/cuke:arch` draws them; do not create them here.
 
 Then, when the project has the measurement command of `/cuke:perf`, invoke the `cuke:perf` skill for its step 4, "Before and after a change", from the commit the work started on. When it has none, say in the final message that `/cuke:perf` sets it up; do not set it up here.
 
