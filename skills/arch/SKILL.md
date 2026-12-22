@@ -86,4 +86,6 @@ As of <date>, commit `<short hash>`.
 
 Then give the team, for each page: the question, the answer in two sentences, the path, and the marked point if there is one. After a refresh, say which pages changed and what changed in the structure, and which pages did not need it.
 
+When the project has a `.cuke/dashboard.json`, invoke the `cuke:publish` skill for the pages written.
+
 Do not judge the architecture here: `/cuke:audit` does. Do not commit unless asked.

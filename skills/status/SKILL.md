@@ -35,6 +35,8 @@ Then:
 
 Report only what this run gave. Never carry over a result from an earlier run or from what the code looks like.
 
+When the whole suite was run and the project has a `.cuke/dashboard.json`, invoke the `cuke:publish` skill for the scenarios.
+
 ## What this command never does
 
 It writes no code, no test and no step definition, and it does not commit. A failing scenario is reported, not fixed: fixing is `/cuke:build`.

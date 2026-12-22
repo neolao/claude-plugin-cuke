@@ -38,6 +38,8 @@ The report holds:
 
 Give the team the summary table, the high findings in full, the path of the report, and the change against the previous report when there is one: how many findings of each level then and now. Compare counts only: a finding is not matched to an older one by its line, which moves.
 
+When the project has a `.cuke/dashboard.json` and the whole project was audited, invoke the `cuke:publish` skill for the audit.
+
 Do not commit unless asked.
 
 ## 5. Tickets, on request only

@@ -80,4 +80,6 @@ Show one table, one row per scenario:
 
 Show the numbers and stop there. Do not call a change a regression or an improvement, and do not propose a fix: the team judges. If it asks why a scenario changed, look at the commits between the two records.
 
+When the project has a `.cuke/dashboard.json`, invoke the `cuke:publish` skill for the recorded measures.
+
 Do not commit unless asked.

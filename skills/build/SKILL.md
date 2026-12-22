@@ -10,6 +10,8 @@ The team does not write this code and will not read most of it. It will read the
 
 Talk to the team in the language of the project's `.feature` files.
 
+When the project has a `.cuke/dashboard.json`, the team follows the work live: invoke the `cuke:publish` skill for the work in progress when you start, at each change of phase or scenario, and each time you wait for the team, and for the scenarios after each run of the whole suite. End with the phase `Ready for review`.
+
 ## 1. Settle what to build
 
 - With an argument: the scenarios it names.

@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cuke dashboard</title>
+<meta name="claude:search" content="Live project dashboard for a team that controls quality through Gherkin scenarios. Shows who is building what right now, each scenario with its last test result and evidence, quality findings by level, execution time and memory over time, and architecture diagrams. Read-only: the team's Claude Code sessions feed it.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: one column of ruled sections, work in progress first, a branch picker that scopes scenarios, quality and diagrams. */
+:root {
+  --page: #f7f8fa; --panel: #ffffff; --ink: #1b2330; --muted: #566072; --rule: #d5dae2;
+  --accent: #0072b2; --accent-soft: #dcebf7; --alert: #8a5a00; --alert-soft: #fdf0d5;
+  --display: "IBM Plex Mono", ui-monospace, monospace; --body: "IBM Plex Sans", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #141920; --panel: #1b222c; --ink: #e4e8ee; --muted: #9ba6b6; --rule: #323c4a;
+    --accent: #56b4e9; --accent-soft: #12324a; --alert: #f0c060; --alert-soft: #3a2c12;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #141920; --panel: #1b222c; --ink: #e4e8ee; --muted: #9ba6b6; --rule: #323c4a;
+  --accent: #56b4e9; --accent-soft: #12324a; --alert: #f0c060; --alert-soft: #3a2c12;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 var(--body); }
+main, header { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+header { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end; justify-content: space-between; padding-top: 28px; padding-bottom: 16px; }
+h1 { font: 600 24px/1.2 var(--display); margin: 0; text-wrap: balance; }
+h2 { font: 600 16px/1.3 var(--display); margin: 0; }
+h3 { font: 600 14px/1.4 var(--body); margin: 0; }
+section { border-top: 2px solid var(--ink); padding: 16px 0 36px; display: grid; gap: 14px; }
+.head { display: flex; flex-wrap: wrap; gap: 4px 16px; justify-content: space-between; align-items: baseline; }
+.source, .muted { color: var(--muted); font-size: 13px; }
+.mono { font-family: var(--display); font-size: 13px; }
+label { font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
+select { font: 14px var(--body); color: var(--ink); background: var(--panel); border: 1px solid var(--rule); border-radius: 4px; padding: 7px 10px; max-width: 100%; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+a { color: var(--accent); }
+.work { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.job { background: var(--panel); border: 1px solid var(--rule); border-left: 5px solid var(--accent); border-radius: 4px; padding: 12px 14px; display: grid; gap: 6px; align-content: start; overflow-wrap: anywhere; }
+.job.waiting { border-left-color: var(--alert); }
+.job.stale { border-left-style: dashed; border-left-color: var(--muted); }
+.tag { display: inline-block; font-size: 12px; font-weight: 600; border: 1px solid currentColor; border-radius: 3px; padding: 1px 7px; white-space: nowrap; }
+.tag.passed { color: var(--accent); }
+.tag.failed { background: var(--ink); color: var(--page); border-color: var(--ink); }
+.tag.undefined, .tag.pending, .tag.skipped { color: var(--muted); border-style: dashed; }
+.tag.alert { color: var(--alert); background: var(--alert-soft); }
+.scroll { overflow-x: auto; background: var(--panel); border: 1px solid var(--rule); border-radius: 4px; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+tr:last-child > * { border-bottom: 0; }
+thead th { font-size: 12px; color: var(--muted); font-weight: 600; }
+.num { text-align: right; white-space: nowrap; }
+tr.group th { background: var(--page); font-size: 13px; }
+.charts { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }
+figure { margin: 0; background: var(--panel); border: 1px solid var(--rule); border-radius: 4px; padding: 14px; display: grid; gap: 10px; }
+figure .canvas { overflow-x: auto; }
+figure img { display: block; max-width: none; }
+figure svg { display: block; width: 100%; height: auto; }
+video { width: 100%; max-width: 640px; }
+.note { background: var(--alert-soft); color: var(--alert); padding: 10px 14px; border-radius: 4px; font-size: 14px; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <div><h1 id="project">Project dashboard</h1><div class="source" id="summary">Loading the project's data.</div></div>
+  <label for="branch">Branch<select id="branch"></select></label>
+</header>
+<main>
+  <p class="note" id="notice" role="status" hidden></p>
+  <section aria-labelledby="h-work"><div class="head"><h2 id="h-work">Work in progress</h2><span class="source">Every branch, live</span></div><div id="work" class="work"></div></section>
+  <section aria-labelledby="h-scenarios"><div class="head"><h2 id="h-scenarios">Scenarios</h2><span class="source" id="src-scenarios"></span></div><div id="scenarios"></div></section>
+  <section aria-labelledby="h-quality"><div class="head"><h2 id="h-quality">Quality findings</h2><span class="source" id="src-quality"></span></div><div id="quality"></div></section>
+  <section aria-labelledby="h-perf"><div class="head"><h2 id="h-perf">Time and memory</h2><span class="source" id="src-perf"></span></div><div id="perf-pick" hidden><label for="perf-scenario">Scenario<select id="perf-scenario"></select></label></div><div id="perf"></div></section>
+  <section aria-labelledby="h-arch"><div class="head"><h2 id="h-arch">Architecture</h2><span class="source" id="src-arch"></span></div><div id="arch" class="charts" style="grid-template-columns:minmax(0,1fr)"></div></section>
+</main>
+<script>
+"use strict";
+const COLLECTIONS = ["meta", "work", "scenarios", "audits", "performance", "diagrams"];
+const LEVELS = ["high", "medium", "low"];
+const STALE_AFTER_MS = 4 * 60 * 60 * 1000;
+const data = Object.fromEntries(COLLECTIONS.map((name) => [name, null]));
+const $ = (id) => document.getElementById(id);
+let chosenBranch = null;
+let chosenScenario = null;
+
+// Everything stored is shared data: it only ever enters the page as text.
+function el(tag, props, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(props || {})) {
+    if (key === "class") node.className = value; else node.setAttribute(key, value);
+  }
+  for (const child of children) if (child !== null && child !== undefined) node.append(child);
+  return node;
+}
+const text = (value) => (value === undefined || value === null ? "" : String(value));
+const list = (value) => (Array.isArray(value) ? value : []);
+const empty = (words) => el("p", { class: "muted" }, words);
+const time = (iso) => Date.parse(iso) || 0;
+const newestFirst = (a, b) => time(b.date) - time(a.date);
+function when(iso) {
+  if (!time(iso)) return "unknown date";
+  return new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+}
+function sourceOf(doc) {
+  if (!doc) return "";
+  return `${when(doc.date)}, ${text(doc.branch)} at ${text(doc.commit)}, by ${text(doc.author)}`;
+}
+const meta = () => (data.meta || [])[0] || {};
+const mainBranch = () => meta().mainBranch || "main";
+const onBranch = (name) => (data[name] || []).filter((doc) => doc.branch === chosenBranch).sort(newestFirst);
+
+function drawBranches() {
+  const names = new Set([mainBranch()]);
+  for (const name of ["work", "scenarios", "audits", "diagrams"]) for (const doc of data[name] || []) if (doc.branch) names.add(doc.branch);
+  if (!names.has(chosenBranch)) chosenBranch = mainBranch();
+  const select = $("branch");
+  const wanted = [...names];
+  if (wanted.join("\n") !== [...select.options].map((o) => o.value).join("\n")) {
+    select.replaceChildren(...wanted.map((name) => el("option", { value: name }, name)));
+  }
+  select.value = chosenBranch;
+}
+
+function drawHeader() {
+  $("project").textContent = meta().name || "Project dashboard";
+  const run = onBranch("scenarios")[0];
+  const jobs = (data.work || []).length;
+  const results = list(run && run.results);
+  const passed = results.filter((r) => r.result === "passed").length;
+  $("summary").textContent = `${passed} of ${results.length} scenarios pass on ${chosenBranch}. ${jobs} in progress.`;
+}
+
+function drawWork() {
+  const jobs = [...(data.work || [])].sort(newestFirst);
+  if (!jobs.length) return $("work").replaceChildren(empty("Nobody is building right now. /cuke:build shows its progress here."));
+  $("work").replaceChildren(...jobs.map((job) => {
+    const stale = Date.now() - time(job.date) > STALE_AFTER_MS;
+    const waiting = job.waitingFor;
+    return el("article", { class: `job${waiting ? " waiting" : ""}${stale ? " stale" : ""}` },
+      el("h3", {}, `${text(job.author)}: ${text(job.phase)}`),
+      job.scenario ? el("div", {}, text(job.scenario)) : null,
+      waiting ? el("div", {}, el("span", { class: "tag alert" }, "Waiting for the team"), ` ${text(waiting)}`) : null,
+      job.progress ? el("div", { class: "muted" }, text(job.progress)) : null,
+      job.lastRun ? el("div", { class: "muted" }, `Last test run: ${text(job.lastRun)}`) : null,
+      job.ticket ? el("div", { class: "muted" }, "Ticket: ", linkTo(job.ticket)) : null,
+      el("div", { class: "muted mono" }, text(job.branch)),
+      el("div", { class: "muted" }, stale ? `No news since ${when(job.date)}` : when(job.date)));
+  }));
+}
+function linkTo(value) {
+  const url = text(value);
+  if (!url.startsWith("https://")) return url;
+  return el("a", { href: url, rel: "noopener" }, url.replace(/^https:\/\//, ""));
+}
+
+function drawScenarios() {
+  const run = onBranch("scenarios")[0];
+  $("src-scenarios").textContent = sourceOf(run);
+  if (!run) return $("scenarios").replaceChildren(empty(`No test run recorded on ${chosenBranch}. Run /cuke:status on this branch.`));
+  const body = el("tbody");
+  let group = null;
+  for (const row of list(run.results)) {
+    const name = [row.feature, row.rule].filter(Boolean).join(" / ");
+    if (name !== group) { group = name; body.append(el("tr", { class: "group" }, el("th", { colspan: "3", scope: "colgroup" }, name))); }
+    const result = text(row.result);
+    const known = ["passed", "failed", "undefined", "pending", "skipped"].includes(result) ? result : "pending";
+    body.append(el("tr", {},
+      el("td", {}, el("span", { class: `tag ${known}` }, result)),
+      el("td", {}, text(row.title), row.message ? el("div", { class: "muted mono" }, text(row.message)) : null),
+      el("td", {}, evidence(row))));
+  }
+  $("scenarios").replaceChildren(el("div", { class: "scroll" }, el("table", {},
+    el("thead", {}, el("tr", {}, el("th", {}, "Result"), el("th", {}, "Scenario"), el("th", {}, "Evidence"))), body)));
+}
+function evidence(row) {
+  if (/^[\w-]+$/.test(text(row.videoAsset))) {
+    return el("details", {}, el("summary", {}, "Video"), el("video", { controls: "", preload: "none", src: `/_blob/${row.videoAsset}` }));
+  }
+  if (text(row.videoUrl).startsWith("https://")) return el("a", { href: row.videoUrl, rel: "noopener" }, "Video in CI");
+  return el("span", { class: "muted" }, `${list(row.steps).length || text(row.stepCount) || "?"} steps`);
+}
+
+function drawQuality() {
+  const [audit, previous] = onBranch("audits");
+  $("src-quality").textContent = sourceOf(audit);
+  if (!audit) return $("quality").replaceChildren(empty(`No audit recorded on ${chosenBranch}. Run /cuke:audit on this branch.`));
+  const counts = audit.counts || {};
+  const rows = Object.keys(counts).map((dimension) => el("tr", {}, el("th", { scope: "row" }, dimension),
+    ...LEVELS.map((level) => el("td", { class: "num" }, text(counts[dimension][level] ?? 0)))));
+  const total = (doc, level) => Object.values(doc.counts || {}).reduce((sum, c) => sum + (Number(c[level]) || 0), 0);
+  rows.push(el("tr", {}, el("th", { scope: "row" }, "Total"), ...LEVELS.map((level) => el("td", { class: "num" }, el("strong", {}, String(total(audit, level)))))));
+  if (previous) rows.push(el("tr", {}, el("th", { scope: "row", class: "muted" }, `Previous audit, ${when(previous.date)}`), ...LEVELS.map((level) => el("td", { class: "num muted" }, String(total(previous, level))))));
+  const findings = list(audit.findings);
+  $("quality").replaceChildren(
+    el("div", { class: "scroll" }, el("table", {}, el("thead", {}, el("tr", {}, el("th", {}, "Dimension"), ...LEVELS.map((l) => el("th", { class: "num" }, l)))), el("tbody", {}, ...rows))),
+    findings.length ? el("details", { style: "margin-top:14px" }, el("summary", {}, `Findings (${findings.length})`),
+      el("div", { class: "scroll", style: "margin-top:10px" }, el("table", {}, el("tbody", {}, ...findings.map((f) => el("tr", {},
+        el("td", {}, el("span", { class: `tag${f.level === "high" ? " failed" : ""}` }, text(f.level))),
+        el("td", {}, el("div", { class: "mono" }, text(f.where)), el("div", {}, text(f.what)), el("div", { class: "muted" }, text(f.consequence))))))))) : "");
+}
+
+function drawPerf() {
+  const records = [...(data.performance || [])].sort((a, b) => time(a.date) - time(b.date));
+  const last = records[records.length - 1];
+  $("src-perf").textContent = last ? `${records.length} records from CI, last ${when(last.date)} at ${text(last.commit)}` : "";
+  $("perf-pick").hidden = !last;
+  if (!last) return $("perf").replaceChildren(empty("No measure recorded. /cuke:perf sets up the CI job that records one at each merge."));
+  const names = list(last.rows).map((r) => text(r.scenario));
+  if (!names.includes(chosenScenario)) chosenScenario = names[0];
+  const select = $("perf-scenario");
+  if (names.join("\n") !== [...select.options].map((o) => o.value).join("\n")) select.replaceChildren(...names.map((n) => el("option", { value: n }, n)));
+  select.value = chosenScenario;
+  const series = records.flatMap((record) => list(record.rows).filter((r) => r.scenario === chosenScenario)
+    .map((r) => ({ date: record.date, commit: record.commit, ms: Number(r.durationMs), mb: Number(r.peakMemoryKb) / 1024 })));
+  $("perf").replaceChildren(el("div", { class: "charts" }, chart("Execution time", "ms", series, "ms"), chart("Peak memory", "MB", series, "mb")));
+}
+function chart(title, unit, series, key) {
+  const W = 480, H = 210, left = 58, right = 16, top = 14, bottom = 34;
+  const values = series.map((p) => p[key]).filter(Number.isFinite);
+  const max = Math.max(...values, 0) * 1.1 || 1;
+  const digits = max < 20 ? 1 : 0;
+  const x = (i) => (series.length < 2 ? (left + W - right) / 2 : left + (i * (W - left - right)) / (series.length - 1));
+  const y = (v) => H - bottom - (v / max) * (H - top - bottom);
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  const add = (tag, attrs, words) => {
+    const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    if (words !== undefined) node.textContent = words;
+    svg.append(node);
+    return node;
+  };
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", `${title} from ${series.length} records, last ${series.at(-1)[key].toFixed(digits)} ${unit}`);
+  for (const share of [0, 0.5, 1]) {
+    add("line", { x1: left, x2: W - right, y1: y(max * share), y2: y(max * share), stroke: "var(--rule)" });
+    add("text", { x: left - 8, y: y(max * share) + 4, "text-anchor": "end", "font-size": 12, fill: "var(--muted)" }, (max * share).toFixed(digits));
+  }
+  add("polyline", { points: series.map((p, i) => `${x(i)},${y(p[key])}`).join(" "), fill: "none", stroke: "var(--accent)", "stroke-width": 2 });
+  series.forEach((p, i) => {
+    const isLast = i === series.length - 1;
+    const dot = add("circle", { cx: x(i), cy: y(p[key]), r: isLast ? 5 : 3, fill: "var(--accent)" });
+    const tip = document.createElementNS("http://www.w3.org/2000/svg", "title");
+    tip.textContent = `${when(p.date)}, ${p.commit}: ${p[key].toFixed(2)} ${unit}`;
+    dot.append(tip);
+  });
+  const day = (iso) => new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+  add("text", { x: left, y: H - 10, "font-size": 12, fill: "var(--muted)" }, day(series[0].date));
+  if (series.length > 1) add("text", { x: W - right, y: H - 10, "text-anchor": "end", "font-size": 12, fill: "var(--muted)" }, day(series.at(-1).date));
+  const now = series.at(-1)[key];
+  const before = series.length > 1 ? series.at(-2)[key] : null;
+  const change = before === null ? "First record" : `${now >= before ? "+" : "\u2212"}${Math.abs(now - before).toFixed(2)} ${unit} since the previous record`;
+  return el("figure", {}, el("figcaption", {}, el("h3", {}, `${title}: ${now.toFixed(2)} ${unit}`), el("span", { class: "muted" }, change)), svg);
+}
+
+function drawArch() {
+  let diagrams = onBranch("diagrams");
+  if (!diagrams.length) diagrams = (data.diagrams || []).filter((d) => d.branch === mainBranch()).sort(newestFirst);
+  $("src-arch").textContent = sourceOf(diagrams[0]);
+  if (!diagrams.length) return $("arch").replaceChildren(empty("No diagram recorded. Run /cuke:arch."));
+  $("arch").replaceChildren(...diagrams.map((d) => el("figure", {},
+    el("figcaption", {}, el("h3", {}, text(d.question)), el("p", { class: "muted", style: "margin:4px 0 0;max-width:70ch" }, text(d.answer))),
+    // As an image, a stored SVG cannot run script.
+    el("div", { class: "canvas" }, el("img", { alt: text(d.question), src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(text(d.svg))}` })),
+    el("span", { class: "muted mono" }, text(d.page)))));
+}
+
+function draw() {
+  if (COLLECTIONS.every((name) => data[name] === null)) return;
+  drawBranches(); drawHeader(); drawWork(); drawScenarios(); drawQuality(); drawPerf(); drawArch();
+}
+function notice(words) { $("notice").textContent = words; $("notice").hidden = !words; }
+
+$("branch").addEventListener("change", (e) => { chosenBranch = e.target.value; draw(); });
+$("perf-scenario").addEventListener("change", (e) => { chosenScenario = e.target.value; drawPerf(); });
+setInterval(() => { if (data.work) drawWork(); }, 60000);
+
+(async function start() {
+  const db = window.claude ? await window.claude.use("db") : null;
+  if (!db) { $("summary").textContent = ""; return notice("The project's data can't be read here. Sign in to Claude with an account of the team's organization."); }
+  const late = new Set(COLLECTIONS);
+  const timer = setTimeout(() => notice("The data has not arrived yet. The page keeps trying."), 10000);
+  for (const name of COLLECTIONS) {
+    db.collection(name).onSnapshot((snap) => {
+      data[name] = snap.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+      if (!snap.metadata.fromCache) late.delete(name);
+      if (!late.size) { clearTimeout(timer); notice(""); }
+      draw();
+    }, () => { clearTimeout(timer); notice(`The connection to the project's data was lost (${name}). Reload the page to try again.`); });
+  }
+})();
+</script>
+</body>
+</html>
