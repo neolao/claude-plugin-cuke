@@ -30,6 +30,7 @@ Then tell the user what only they can do:
 
 - **share the artifact with the team as Contributor**, from its Share menu. A Viewer sees the dashboard but their sessions cannot feed it. The plugin cannot change sharing;
 - commit `.cuke/dashboard.json`, so that every member's session finds the dashboard;
+- after a merge, run `/cuke:status` on the main branch: no session sees the merge, so the main branch shows the results of the last run made on it;
 - keep it inside the organization: it shows findings, including security ones, that are not fixed yet.
 
 ## 2. Any time: rebuild the data

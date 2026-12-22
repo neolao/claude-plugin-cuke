@@ -1,6 +1,6 @@
 # cuke plugin implementation plan
 
-Status: **in progress**. Steps 1 to 6 are done. Step 7 is written: the page and the access rules were tested on a trial artifact, the commands have not fed it yet. Step 8 is written and waits for the team to read it. The CI job written by `/cuke:perf` has not run on a real forge yet.
+Status: **in progress**. Steps 1 to 6 are done. Step 7 is written: a trial dashboard was fed with the records of the sample project by following the `publish` skill, and a write based on an outdated version was refused. A session started with `claude -p` has no artifact tools, so the commands have not fed it by themselves yet. Step 8 is written and waits for the team to read it. The CI job written by `/cuke:perf` has not run on a real forge yet.
 
 ## 1. Purpose
 

@@ -12,7 +12,7 @@ This skill is the only place that says what the dashboard stores. The page of `/
 
 Read `.cuke/dashboard.json` at the root of the project. No file: the project has no dashboard. Return without a word.
 
-The file gives the `slug`. The dashboard is written with the Claude artifact tools of the session (`db_get`, `db_write`, `upload_asset`; search the available tools for them). If the session does not have them, or a write is refused, **the command that called you goes on**: say once, in its final message, that its results were not sent to the dashboard, and why. Never retry in a loop, and never let the dashboard block the work.
+The file gives the `slug`. The dashboard is written with the Claude artifact tools of the session (`db_get`, `db_write`, `upload_asset`; search the available tools for them). For a record built from files (diagrams, performance, scenarios), write the JSON to a file outside the repository and send it with `db_write_files` when the session has it: the content is copied exactly, without passing through you. If the session does not have them, or a write is refused, **the command that called you goes on**: say once, in its final message, that its results were not sent to the dashboard, and why. Never retry in a loop, and never let the dashboard block the work.
 
 ## Rules for every write
 

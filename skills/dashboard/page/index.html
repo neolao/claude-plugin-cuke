@@ -133,7 +133,9 @@ function drawHeader() {
   const jobs = (data.work || []).length;
   const results = list(run && run.results);
   const passed = results.filter((r) => r.result === "passed").length;
-  $("summary").textContent = `${passed} of ${results.length} scenarios pass on ${chosenBranch}. ${jobs} in progress.`;
+  let state = `No test run recorded on ${chosenBranch}.`;
+  if (run) state = `${passed} of ${results.length} scenarios pass on ${chosenBranch}.`;
+  $("summary").textContent = `${state} ${jobs} in progress.`;
 }
 
 function drawWork() {
