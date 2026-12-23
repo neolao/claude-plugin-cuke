@@ -16,6 +16,8 @@ The path given as argument, or the whole project: its source code and its tests,
 
 When the scope is too large for one agent to read in full, split it by top-level source folder and review each part in turn. Say how you split.
 
+An audit in several parts is long, and a session can stop before the end. Create the report of step 3 before the first part, with every part listed in its header as `not reviewed`. After each part, add its findings to the report and mark the part `reviewed`, before starting the next one. When the user asks to resume an audit, continue its report from the first part not reviewed, if `HEAD` is still its commit and the source files have not changed; otherwise start a new one.
+
 ## 2. Review
 
 Invoke the `cuke:review` skill on the scope, with the project's scenarios as context. For a split scope, invoke it once per part.
@@ -24,7 +26,7 @@ Invoke the `cuke:review` skill on the scope, with the project's scenarios as con
 
 ## 3. Write the report
 
-Write a new file `docs/quality/<date>-<commit>.md`, where `<date>` is the current UTC date and time (`2026-12-20T140211Z`) and `<commit>` the short hash of `HEAD`. Never rewrite an earlier report: the team compares them over time, and team members who audit in parallel must not touch the same file.
+Write a new file `docs/quality/<date>-<commit>.md`, where `<date>` is the current UTC date and time (`2026-12-20T140211Z`) and `<commit>` the short hash of `HEAD`. Never rewrite the report of an earlier audit, except to resume it as step 2 says: the team compares them over time, and team members who audit in parallel must not touch the same file.
 
 The report holds:
 
@@ -36,7 +38,7 @@ The report holds:
 
 ## 4. Show the result
 
-Give the team the summary table, the high findings in full, the path of the report, and the change against the previous report when there is one: how many findings of each level then and now. Compare counts only: a finding is not matched to an older one by its line, which moves.
+Give the team the summary table, the high findings in full, the path of the report, and the change against the previous report when there is one: how many findings of each level then and now. Do not compare with a report that has parts not reviewed. Compare counts only: a finding is not matched to an older one by its line, which moves.
 
 When the project has a `.cuke/dashboard.json` and the whole project was audited, invoke the `cuke:publish` skill for the audit.
 
