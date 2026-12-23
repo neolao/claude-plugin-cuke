@@ -40,6 +40,7 @@ For each open point:
 
 - a **fact** (how the software behaves today, what a field contains, which roles exist) is yours to find in the project. Do not ask the team what you can read;
 - a **decision** (what the software should do) is the team's. Ask it, a few questions per round, each with the option you recommend and why. Continue round by round until no decision is assumed silently;
+- a **detail** with one sensible answer, that follows what the project already does (the wording of an error, which of two errors comes first), is not worth a question each. List them together after the questions, under "Unless you object", one line each with the answer you will write. A detail that changes an amount, a right or what is accepted is a decision, not a detail;
 - a point the team chooses to leave out is written down as out of scope, not dropped.
 
 Never fill a gap with what seems reasonable. An invented rule becomes a scenario the team approves without having decided it.
