@@ -60,10 +60,10 @@ Then tell the team what it has to check itself: that the job may push to the mai
 
 Run the command locally, without `--record`:
 
-1. three times on the code as it is. Every passing scenario has a line and both numbers are above zero. The spread between the three is the noise;
-2. once with the code under test slowed down on purpose, in a temporary copy of the project, by about the duration of a typical scenario. The change must stand out of the noise. If it does not, the command measures something else than the code: find what, and fix it before going on.
+1. three times on the code as it is. Every passing scenario has a line and both numbers are above zero. The spread between the three is the noise: for each `.feature` file, keep the largest spread among its scenarios;
+2. once with the code under test slowed down on purpose, in a temporary copy of the project, by about twice the largest noise. Not more: with a noise of one second, a slowdown of two seconds stands out, but one of 300 ms stays hidden, and a longer pause would not show it. The change must stand out of the noise. If it does not, the command measures something else than the code: find what, and fix it before going on.
 
-Show the team the noise and the slowdown that was detected.
+Show the team the noise of each `.feature` file, the slowdown that was detected, and the load of the machine during the measures. Say in plain words what follows from it: a change smaller than the noise does not show in a measure taken here. With scenarios that drive a browser on a busy machine, that can be more than a second. The noise in CI is not known until the job has recorded the same code twice: say so, do not give the local one for it.
 
 ## 3. Measure and compare
 
