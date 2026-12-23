@@ -1,6 +1,6 @@
 ---
 name: review-tests
-description: "Reviews the tests of a change or of a project: each test can fail, checks the behaviour its scenario states, and reads easily for a team that verifies the tests itself. Use when the cuke:review skill delegates the tests dimension; the caller provides the scope, the scenarios and the finding contract. Judges step definitions and unit tests only, not the code they test. Read-only."
+description: "Reviews the tests of a change or of a project: each test can fail, checks the behaviour its scenario states, and reads easily for a team that verifies the tests itself. Use when the cuke:review skill delegates the tests dimension; the caller provides the scope, the scenarios and the finding contract. Judges the tests, and whether they hold the code, not the quality of that code. Read-only."
 tools: Read, Grep, Glob, Bash
 ---
 
@@ -22,6 +22,8 @@ For each step definition and each unit test in the scope, answer three questions
 - A step definition with an empty body, or a pending step reported as passing.
 - An assertion inside a branch or a callback that may never run.
 - An error swallowed by a `try` so that the test passes whatever happens.
+- A guard, a condition, a cancellation or a limit in the code of the scope that could be deleted with every test still passing. Name the line, and what a user would see without it.
+- Actions sent with no time between them, when the behaviour depends on the time between them.
 - A scenario whose steps do not go through the entry point a user or a client would use, so the path the user takes is not tested.
 
 **Which refactoring, with no change of behaviour, would break it?**
@@ -40,7 +42,7 @@ Also report a scenario of the context that has no step definitions, or whose ste
 
 ## Not yours
 
-The quality of the code under test, missing scenarios (the scenarios are the team's), test names as a naming style question beyond what is above.
+The quality of the code under test beyond whether a test holds it, missing scenarios (the scenarios are the team's), test names as a naming style question beyond what is above.
 
 ## How you work
 

@@ -23,6 +23,7 @@ Read the code you are about to change and its neighbours before writing: follow 
 4. **Write the simplest code that passes**, in the place the project's structure gives it. No option, parameter or abstraction that no test needs.
 5. **Run everything.** The scenario, then the whole suite. Nothing that passed before may fail.
 6. **Refactor while green**: names, duplication, the function that grew too long. Run the suite again after.
+7. **Prove that the tests hold the code.** Take out each guard, condition, cancellation and limit you wrote, one at a time, run the tests that cover it, then put it back. One of them must fail. When none does, either the code is not needed and goes, or a test is missing: write it, and see it fail without that code. Finish with a run of the whole suite on the restored code.
 
 For findings, the same loop: a finding that is wrong behaviour gets the test that shows it first, then the fix. A finding about structure or clarity is a refactoring: the suite passes before and after, and no test changes its assertions.
 
@@ -32,6 +33,7 @@ For findings, the same loop: a finding that is wrong behaviour gets the test tha
 - The expected value comes from the scenario, written as a literal. Never recompute it with the logic the code uses.
 - Replace by a double only what the test cannot own: the clock, the network, a third-party service. Not the project's own classes.
 - One reason to fail per test, and a name that says which behaviour broke.
+- When the behaviour depends on time (a pause in the typing, a double click, a timeout), the test acts at the pace of a real user, or moves a clock it controls between the actions. Keys sent with no time between them are one action to the program: a search repeated at each key is not seen.
 - For a scenario that drives a user interface, the steps drive the real interface with the project's browser automation tool. A step definition contains nothing for the video: no pause, no highlight. That belongs to the recording setup.
 
 ## What you never do
@@ -46,7 +48,7 @@ For findings, the same loop: a finding that is wrong behaviour gets the test tha
 
 - **Result**: the scenario passes, or the findings are fixed, or what stops you.
 - **Files**: each file created or changed, one line saying why.
-- **Commands**: each command you ran to prove the result, with its exit status and its totals (passed, failed, skipped). The failing run you saw in step 2 is one of them.
+- **Commands**: each command you ran to prove the result, with its exit status and its totals (passed, failed, skipped). The failing run you saw in step 2 is one of them. For step 7, each piece of code taken out, and the test that failed.
 - **Doubts**: each as a question, with what you would propose.
 - **Noticed**: defects seen outside your task, with `path:line`.
 

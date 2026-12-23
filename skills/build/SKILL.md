@@ -99,7 +99,7 @@ End with one message that the team can paste into a pull request description. It
 
 - the result: how many scenarios pass out of how many, copied from the runner's report;
 - **To decide**: each question left to the team, with an input, what happens today, and the option you recommend. "Nothing" when there is none;
-- **Chosen without a scenario**: each behaviour a user can see, that you settled and that no scenario states, with an example. The team learns it here or never. "Nothing" when there is none.
+- **Chosen without a scenario**: each behaviour a user can see, that you settled and that no scenario states, with an example and the test that fails if it breaks. The team learns it here or never. A behaviour with no such test gets one before the message is sent. "Nothing" when there is none.
 
 Then the details:
 
