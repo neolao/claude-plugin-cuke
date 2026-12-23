@@ -47,7 +47,7 @@ The file gives the `slug`. The dashboard is written with the Claude artifact too
 {"author": "", "branch": "", "commit": "", "date": "", "counts": {"Tests": {"high": 0, "medium": 0, "low": 0}}, "findings": [{"level": "high", "where": "path:line", "what": "", "consequence": ""}]}
 ```
 
-`counts` has the seven dimensions, in this order: Correctness, Tests, Architecture, SOLID, Security, Performance, Readability.
+`counts` has the seven dimensions, with exactly these names: Correctness, Tests, Architecture, SOLID, Security, Performance, Readability. The page puts them in this order.
 
 **Performance**: `performance/<date>-<commit>`, one per file of `docs/performance/`, with the same name. Send those the dashboard does not have yet. Never send a local measure.
 

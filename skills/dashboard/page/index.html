@@ -84,6 +84,8 @@ video { display: block; width: 100%; }
 "use strict";
 const COLLECTIONS = ["meta", "work", "scenarios", "audits", "performance", "diagrams"];
 const LEVELS = ["high", "medium", "low"];
+// The database returns the keys of a record in alphabetical order.
+const DIMENSIONS = ["Correctness", "Tests", "Architecture", "SOLID", "Security", "Performance", "Readability"];
 const STALE_AFTER_MS = 4 * 60 * 60 * 1000;
 const data = Object.fromEntries(COLLECTIONS.map((name) => [name, null]));
 const $ = (id) => document.getElementById(id);
@@ -208,7 +210,9 @@ function drawQuality() {
   $("src-quality").textContent = sourceOf(audit);
   if (!audit) return $("quality").replaceChildren(empty(`No audit recorded on ${chosenBranch}. Run /cuke:audit on this branch.`));
   const counts = audit.counts || {};
-  const rows = Object.keys(counts).map((dimension) => el("tr", {}, el("th", { scope: "row" }, dimension),
+  const others = Object.keys(counts).filter((dimension) => !DIMENSIONS.includes(dimension));
+  const dimensions = [...DIMENSIONS.filter((dimension) => counts[dimension]), ...others];
+  const rows = dimensions.map((dimension) => el("tr", {}, el("th", { scope: "row" }, dimension),
     ...LEVELS.map((level) => el("td", { class: "num" }, text(counts[dimension][level] ?? 0)))));
   const total = (doc, level) => Object.values(doc.counts || {}).reduce((sum, c) => sum + (Number(c[level]) || 0), 0);
   rows.push(el("tr", {}, el("th", { scope: "row" }, "Total"), ...LEVELS.map((level) => el("td", { class: "num" }, el("strong", {}, String(total(audit, level)))))));
