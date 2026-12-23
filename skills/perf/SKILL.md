@@ -88,16 +88,18 @@ When the project has a `.cuke/dashboard.json`, invoke the `cuke:publish` skill f
 
 1. Put the starting commit in a temporary folder outside the project (`git worktree add --detach`, or an export of the commit), and install its dependencies from its own lock file.
 2. Measure **all** the scenarios of the project, not only those just built: the ones that existed before are those the change can slow down. Run the command three times, without `--record` and without starting anything else yourself (in the background if the session limits the length of a command). Do not wait for the machine to be idle: give its load with the results. The order is: on the starting commit, on the current code, on the starting commit again. The starting commit may hold scenarios that nothing implements yet: the command names them and exits with an error, which is expected there.
-3. Remove the temporary folder.
+3. Look at the changes together before believing them. When most scenarios of a `.feature` file change beyond their noise in the same direction, the machine may have changed speed between two measures: it slows or speeds up everything at once, and two measures of the starting commit can miss it. Run the three measures a second time, in the same order, and use the six: a real change is found again, the machine's is not.
+4. Remove the temporary folder.
 
 Show one table, one row per scenario:
 
 | Scenario | Time before | Time after | Change | Noise | Memory before | Memory after | Change | Noise |
 
-- "Before" is the mean of the two measures of the starting commit.
-- "Noise" is, for time and for memory, the largest difference between those two measures among the scenarios of the same `.feature` file. Two values of one scenario can be equal by chance, which would make any change look real; one noise for the whole suite would let the scenarios that open a browser, which vary by tens of milliseconds, hide a change of 5 ms in all the others.
+- "Before" is the mean of the measures of the starting commit, "after" the mean of those of the current code.
+- "Noise" is, for time and for memory, the largest difference between two measures of the same code among the scenarios of the same `.feature` file. Two values of one scenario can be equal by chance, which would make any change look real; one noise for the whole suite would let the scenarios that open a browser, which vary by tens of milliseconds, hide a change of 5 ms in all the others.
 - Show first the scenarios whose change is larger than their noise, and the new ones. Then say how many others changed less than their noise, which says nothing, and put the full table in a `<details>` block.
 - A scenario the change added has no "before": show it as new.
+- When the measures were run a second time, say it, and say whether the change was found again.
 - If the change touched the tests, say it: a difference can come from there and not from the application. If it touched the measurement command, copy the new one into the temporary folder, so that both sides are measured the same way; if it cannot run there, say so and show no change.
 - Give the starting commit, and the branch and commit of the current code with whether it has uncommitted changes.
 
