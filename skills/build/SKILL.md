@@ -96,7 +96,7 @@ End with one message that the team can paste into a pull request description:
 1. **Scenarios**: each one built, with its result in the last run, and where its evidence is (the report file, the video).
 2. **Scenarios changed**: each one, what changed, and that the team approved it. "None" when none.
 3. **Suite**: the command, and the totals before and after.
-4. **Performance**: the before and after table from `/cuke:perf`, with its noise, when the project has the measurement command. Say that CI will record this work at its merge, on the branch its performance job names: read that name in the job, do not assume it.
+4. **Performance**: the before and after table from `/cuke:perf`, with its noise, when the project has the measurement command. Say that CI will record this work at its merge, on the branch its performance job names: read that name in the job, do not assume it. The main branch given in your own context can be a default when the repository has no remote: it is no reason to doubt the job.
 5. **Architecture**: the pages refreshed, and what changed in the structure.
 6. **Review**: how many findings were fixed, by level; the findings dropped as wrong, one line each.
 7. **Left open**: the low findings, and anything that stopped the loop, each with `path:line`.

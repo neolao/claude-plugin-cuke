@@ -74,7 +74,7 @@ Launch the `cuke:gherkin-reviewer` agent. Give it the paths of the `.feature` fi
 
 Show the team:
 
-1. the scenarios, in full, file by file;
+1. the scenarios, in full, file by file. When scenarios that existed before change, show first a table with one row for each scenario or example changed or removed: what it said, what it says now, and why. The team approved the old ones, and the full text of the new ones does not show what disappeared;
 2. the decisions taken in step 3, one line each;
 3. what was left out of scope;
 4. the low-level findings left open, if any.

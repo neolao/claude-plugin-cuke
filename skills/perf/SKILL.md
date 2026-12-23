@@ -36,7 +36,7 @@ date,commit,scenario,duration_ms,peak_memory_kb
 ```
 
 - `date`: UTC, ISO 8601, the same for the whole measure. `commit`: the short hash of `HEAD`.
-- `scenario`: the `.feature` path, a colon, the scenario's title (`features/cart.feature:Empty cart is refused`), plus the example number for a `Scenario Outline`. Not the line number: it moves when the file is edited, and the scenario would lose its history. Quote the field as CSV requires.
+- `scenario`: the `.feature` path, a colon, the scenario's title (`features/cart.feature:Empty cart is refused`), plus the values of the row for an example of a `Scenario Outline` (`… [100.00, 5.00, 95.00]`). Not the line number, nor the number of the example: both move when the file is edited. A row added at the top of a table would then compare each example with the one that used to have its number. Quote the field as CSV requires.
 - `duration_ms`: keep the decimals the runner gives. A fast scenario rounded to a whole number shows no change.
 
 With the option `--record`, it writes the same content to a new file `docs/performance/<date>-<commit>.csv` (`2026-12-20T140211Z-4a5be8a.csv`) instead. It never rewrites an existing file.
