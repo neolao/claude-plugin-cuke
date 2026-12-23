@@ -95,7 +95,13 @@ Then, when the project has the measurement command of `/cuke:perf`, invoke the `
 
 Before writing it, open every `path:line` you are about to cite and correct the ones that moved: the review cited them before the fixes changed the files.
 
-End with one message that the team can paste into a pull request description:
+End with one message that the team can paste into a pull request description. It opens with what the team has to know, in a few lines and without a word about the code:
+
+- the result: how many scenarios pass out of how many, copied from the runner's report;
+- **To decide**: each question left to the team, with an input, what happens today, and the option you recommend. "Nothing" when there is none;
+- **Chosen without a scenario**: each behaviour a user can see, that you settled and that no scenario states, with an example. The team learns it here or never. "Nothing" when there is none.
+
+Then the details:
 
 1. **Scenarios**: each one built, with its result in the last run, and where its evidence is (the report file, the video).
 2. **Scenarios changed**: each one, what changed, and that the team approved it. "None" when none.
@@ -103,7 +109,7 @@ End with one message that the team can paste into a pull request description:
 4. **Performance**: the before and after table from `/cuke:perf`, with its noise, when the project has the measurement command. Say that CI will record this work at its merge, on the branch its performance job names: read that name in the job, do not assume it. The main branch given in your own context can be a default when the repository has no remote: it is no reason to doubt the job.
 5. **Architecture**: the pages refreshed, and what changed in the structure.
 6. **Review**: how many findings were fixed, by level; the findings dropped as wrong, one line each.
-7. **Left open**: the low findings, and anything that stopped the loop, each with `path:line`.
+7. **Left open in the code**: the low findings, and anything that stopped the loop, each with `path:line`, in a `<details>` block: they are for whoever works on the code next.
 
 Do not commit unless asked.
 
