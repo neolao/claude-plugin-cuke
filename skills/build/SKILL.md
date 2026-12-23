@@ -80,6 +80,8 @@ Then look at the videos yourself: extract a few images from each one, the last o
 
 - The report and the videos are not committed. Make sure the folder they go to is ignored by git.
 - Never report a result you did not get from this last run. If the code changes after it, run it again.
+- Write the whole output of each run to a file, with its exit code. Filtered through `tail` or `grep`, a run loses both the reason of a failure and the exit code that says whether it failed.
+- A run that fails: read its output and find the cause before running again. Never report a failure, or its cause, that the output does not show; a run that passes at the second try with no cause found is reported as unexplained.
 
 Then, when the project has pages in `docs/architecture/`, invoke the `cuke:arch` skill to refresh those the change made stale. When it has none, say in the final message that `/cuke:arch` draws them; do not create them here.
 
