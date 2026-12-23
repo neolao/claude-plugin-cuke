@@ -22,7 +22,7 @@ When `.cuke/dashboard.json` does not exist, first check that nobody else created
 {"db": {"rules": [{"path": "", "read": "view", "write": "interact"}, {"path": "meta", "read": "view", "write": "admin"}]}, "assets": {"upload": "interact"}}
 ```
 
-3. Write `meta/project`: `{"name": "<project name>", "mainBranch": "<main branch>"}`.
+3. Write `meta/project`: `{"name": "<project name>", "mainBranch": "<main branch>"}`. Read the name of the main branch with git (`git symbolic-ref refs/remotes/origin/HEAD`, or `git branch -a`): the one given in your context can be a default value.
 4. Write `.cuke/dashboard.json`: `{"slug": "<slug>", "url": "<url>"}`.
 5. Do step 2 below.
 
