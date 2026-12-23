@@ -81,7 +81,7 @@ Show the team:
 
 Then ask for explicit approval and wait. Apply the changes the team asks for, review again when a scenario's meaning changed, and ask again. The scenarios are approved only when the team says so: silence, or an answer about something else, is not an approval.
 
-Once approved, say which files were written and that `/cuke:build` implements them. Do not commit unless asked.
+Once approved, say which files were written and that `/cuke:build` implements them. List the decisions the scenarios do not show (the format of a file, a case left without a scenario): `/cuke:build` may run in another session, started by someone else, that knows only the ticket and the scenarios. Give them as a text ready to paste in the ticket, and offer to post it when the session can reach the tracker. Post it only if the team says yes. Do not commit unless asked.
 
 ## What this command never does
 
