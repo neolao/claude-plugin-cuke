@@ -35,7 +35,7 @@ Then tell the user what only they can do:
 
 ## 2. Any time: update the page
 
-An update of the plugin can bring a corrected page, and a dashboard that exists keeps the old one until someone sends it. When the user owns the artifact, publish `${CLAUDE_PLUGIN_ROOT}/skills/dashboard/page/index.html` over it, as it is: a new version of the same artifact (its `slug`, and its current version from `get_artifact` as `base_version`), never a new artifact. Its records, its videos, its capabilities and its sharing stay. Before that, make sure the plugin is not older than the one that published the page last: ask the user to update the plugin if they are not sure. When someone else owns it, say that its owner has to run `/cuke:dashboard`.
+An update of the plugin can bring a corrected page, and a dashboard that exists keeps the old one until someone sends it. When the user owns the artifact or is an Editor, publish `${CLAUDE_PLUGIN_ROOT}/skills/dashboard/page/index.html` over it, as it is: a new version of the same artifact (its `slug`, and its current version from `get_artifact` as `base_version`), never a new artifact. Its records, its videos, its capabilities and its sharing stay. Before that, make sure the plugin is not older than the one that published the page last: ask the user to update the plugin if they are not sure. Otherwise, say that its owner has to run `/cuke:dashboard`.
 
 ## 3. Any time: rebuild the data
 
@@ -48,8 +48,6 @@ Invoke `cuke:publish` for what the repository holds on the current branch:
 Scenario results are not in the repository: `/cuke:status` sends them. Offer to run it when the dashboard has none for the current branch.
 
 Then tidy: list the `work`, `scenarios` and `diagrams` documents whose branch exists neither locally nor on the remote after `git fetch --prune`. Show the list with the author of each, and delete them only once the user agrees: a branch can exist on another member's machine without having been pushed.
-
-If the plugin's page is newer than the published one, and the user owns the artifact or is an Editor, offer to update it. The data stays.
 
 ## 4. Report
 
