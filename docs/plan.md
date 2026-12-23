@@ -1,6 +1,6 @@
 # cuke plugin implementation plan
 
-Status: **in progress**. Steps 1 to 6 are done. On the sample project, two tickets with a web page went from `/cuke:discover` to the end of `/cuke:build`, with a video of each page scenario and a measure before and after. Step 7 is written: a trial dashboard holds the records and the videos of the sample project, sent by following the `publish` skill. A session started with `claude -p` has no artifact tools, so the commands have not fed it by themselves yet. Step 8 is written and waits for the team to read it. The CI job written by `/cuke:perf` has not run on a real forge yet.
+Status: **in progress**. Steps 1 to 6 are done. On the sample project, three tickets with a web page went from `/cuke:discover` to the end of `/cuke:build`, with a video of each page scenario and a measure before and after. The same commands ran on a small Go program that had no scenarios at the start, and `/cuke:arch` and `/cuke:audit` on Miniflux, an open source project of about 47,000 lines of Go (the audit on two of its folders). Step 7 is written: a trial dashboard holds the records and the videos of the sample project, sent by following the `publish` skill. A session started with `claude -p` has no artifact tools, so the commands have not fed it by themselves yet. Step 8 is written and waits for the team to read it. The CI job written by `/cuke:perf` has not run on a real forge yet.
 
 ## 1. Purpose
 
