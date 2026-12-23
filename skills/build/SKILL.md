@@ -67,7 +67,10 @@ When every scenario passes, invoke the `cuke:review` skill on the whole change, 
 
 - **High and medium findings**: have them fixed by `cuke:tdd-implementer`, grouped by file. A finding that is wrong behaviour is fixed test first: the test that shows it, then the fix. Then run the whole suite, and invoke `cuke:review` again on what the fixes changed.
 - **Stop** when a review returns no finding of high or medium level.
-- **After three rounds** with such findings still coming, stop and show the team what remains: a loop that does not converge needs a decision, not a fourth round.
+- **The same finding back in another form** (a check moved from one function to another, a rule split differently): correcting it once more only moves it. Find the cause the rounds have in common, and correct that instead.
+- **After three rounds** with such findings still coming, stop the loop, and sort what remains:
+  - what changes the behaviour is a decision of the team: show it as they would see it, with an input and its result, and wait;
+  - what concerns only the structure of the code is yours. The team does not read the code and cannot choose between two designs. Take the option you recommend, have that change alone reviewed once more, go on to step 5, and say in the final message what you chose and what remains open.
 - **A finding you believe wrong**, or one whose fix would change what a scenario states: show it to the team, do not drop it and do not apply it.
 - **A finding on a case no scenario states** (a negative amount, an empty file): when only one behaviour can be right, fix it. When there is a choice, such as refusing the input or accepting it, the choice is the team's: ask it, and propose the scenario that would state the answer. Never write that behaviour silently.
 - **Low findings** are not fixed here. They go in the final message.
