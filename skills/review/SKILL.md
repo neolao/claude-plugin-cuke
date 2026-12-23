@@ -34,7 +34,7 @@ Give each one the scope, the context, and the contract below, copied in full.
 >
 > For each finding:
 >
-> - **Where**: `path:line`. Take the number from `grep -n` on the text of the line, run just before you write the finding: never count lines yourself.
+> - **Where**: `path:line`. Take the number from `grep -n` on the text of the line, run just before you write the finding: never count lines yourself. The path always starts from the root of the project, in **What** and **Consequence** too: `user.go:71` alone can be several files.
 > - **What**: the defect, in one sentence.
 > - **Consequence**: what concretely goes wrong, as a scenario: this input or this state, then this wrong result, this failure, or this cost for whoever changes the code next. A finding with no concrete consequence is not reported.
 > - **Level**:
