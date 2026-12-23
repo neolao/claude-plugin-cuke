@@ -7,7 +7,7 @@ Status: **in progress**. Steps 1 to 6 are done. On the sample project, three tic
 cuke is for a team of developers who no longer write the code themselves. Claude writes it; the team controls quality.
 
 - The team states what the software must do through Gherkin scenarios. Claude writes the tests that run them; the team verifies those tests, and verifies that they really ran: a test report, and for a user interface a video of each scenario.
-- The agents are responsible for everything that makes code good: SOLID, architecture, security, performance, readability, test quality.
+- The agents are responsible for everything that makes code good: correctness, SOLID, architecture, security, performance, readability, test quality.
 - At any time, the team can check that the project is well structured and well written, without writing it: diagrams drawn from the real code, and a quality report.
 - Performance is measured, not estimated: execution time and memory use are recorded with their date after each implementation, so the team can compare them over time.
 - Team members work in parallel, so the project state and each member's work in progress are visible to all on one live dashboard, which nobody edits by hand.
@@ -37,6 +37,7 @@ Findings that `/cuke:build` leaves open are listed in its final message, ready f
 |---|---|
 | `gherkin-reviewer` | Checks scenarios: one behaviour each, observable outcome, no implementation detail, no contradiction between scenarios. |
 | `tdd-implementer` | Implements one scenario test first: failing step definitions and unit tests, then the code that makes them pass. |
+| `review-correctness` | Wrong behaviour in the cases no scenario covers: inputs handled wrongly, limits, ignored errors, broken callers. |
 | `review-tests` | Each test can fail, checks the behaviour the scenario states, and does not restate the code. Also checks that a test reads easily: the team verifies the tests itself, this review prepares that reading and does not replace it. |
 | `review-architecture` | Module boundaries, dependency direction, responsibilities in the right place. |
 | `review-solid` | The five SOLID principles. |
@@ -144,7 +145,7 @@ claude-plugin-cuke/
 │   │   ├── SKILL.md
 │   │   └── references/          # graphic charter, one file per diagram type
 │   └── audit/SKILL.md
-├── agents/                      # the eight agents of §3
+├── agents/                      # the nine agents of §3
 ├── .github/workflows/ci.yml     # claude plugin validate --strict
 ├── docs/plan.md
 └── README.md
@@ -171,7 +172,7 @@ No hooks and no scripts in the plugin; no backlog in the target project, and one
 |---|---|---|
 | 1 | This plan | approval |
 | 2 | `/cuke:discover`, `gherkin-reviewer`, CI | `claude plugin validate --strict`; run on a sample project |
-| 3 | `/cuke:build`, `tdd-implementer`, the six review agents | run on the sample project: scenarios pass, findings reported |
+| 3 | `/cuke:build`, `tdd-implementer`, the seven review agents | run on the sample project: scenarios pass, findings reported |
 | 4 | `/cuke:status`, `/cuke:audit` | run on the sample project |
 | 5 | `/cuke:perf`, the measurement command, its CI job, the local measure of `/cuke:build` | two merges on the sample project, two recorded measures compared |
 | 6 | `/cuke:arch`, charter and diagram types | diagrams of the sample project checked against the charter |

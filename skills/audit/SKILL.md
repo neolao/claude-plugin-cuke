@@ -1,6 +1,6 @@
 ---
 name: audit
-description: "Audits the quality of the whole project, or of a path, with the cuke review agents (tests, architecture, SOLID, security, performance, readability) and writes the findings by level in a new dated report under docs/quality/. Use at any time to check that the project is well written, when taking over a project, or before a release. Fixes nothing; on request, creates tickets in the team's tracker for the findings the team picks."
+description: "Audits the quality of the whole project, or of a path, with the cuke review agents (correctness, tests, architecture, SOLID, security, performance, readability) and writes the findings by level in a new dated report under docs/quality/. Use at any time to check that the project is well written, when taking over a project, or before a release. Fixes nothing; on request, creates tickets in the team's tracker for the findings the team picks."
 argument-hint: "[path]"
 ---
 

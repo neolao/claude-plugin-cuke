@@ -12,7 +12,7 @@ A Claude Code plugin for teams of developers who no longer write the code themse
 ## From a ticket to reviewed code
 
 1. **`/cuke:discover <ticket>`** reads the ticket (GitHub, GitLab, Jira, or pasted text), asks you what it leaves open, and writes the scenarios in `features/`. Nothing goes further until you approve them.
-2. **`/cuke:build`** implements the approved scenarios test first. Six review agents then read the result, and it fixes what they find. You get the test report, a video of each scenario that drives a user interface, and a message ready for the pull request.
+2. **`/cuke:build`** implements the approved scenarios test first. Seven review agents then read the result, and it fixes what they find. You get the test report, a video of each scenario that drives a user interface, and a message ready for the pull request.
 
 `/cuke:build` never changes a scenario without your approval. Neither command commits unless you ask.
 
@@ -42,7 +42,7 @@ The team must be in the same Claude organization. Without a dashboard, every oth
 
 ## What the agents look at
 
-Tests, architecture, SOLID, security, performance, readability. They are models reading code: they can miss a defect, and rate the same one differently from one run to the next. The scenarios, the tests and the measures are what you can verify yourself.
+Correctness, tests, architecture, SOLID, security, performance, readability. They are models reading code: they can miss a defect, and rate the same one differently from one run to the next. The scenarios, the tests and the measures are what you can verify yourself.
 
 ## Contributing
 

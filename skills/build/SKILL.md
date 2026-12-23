@@ -69,6 +69,7 @@ When every scenario passes, invoke the `cuke:review` skill on the whole change, 
 - **Stop** when a review returns no finding of high or medium level.
 - **After three rounds** with such findings still coming, stop and show the team what remains: a loop that does not converge needs a decision, not a fourth round.
 - **A finding you believe wrong**, or one whose fix would change what a scenario states: show it to the team, do not drop it and do not apply it.
+- **A finding on a case no scenario states** (a negative amount, an empty file): when only one behaviour can be right, fix it. When there is a choice, such as refusing the input or accepting it, the choice is the team's: ask it, and propose the scenario that would state the answer. Never write that behaviour silently.
 - **Low findings** are not fixed here. They go in the final message.
 - **Code changed later**, during step 5 for example, is reviewed too: invoke `cuke:review` on it before the final message. No code reaches the team unreviewed.
 

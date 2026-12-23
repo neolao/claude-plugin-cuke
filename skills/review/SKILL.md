@@ -1,10 +1,10 @@
 ---
 name: review
-description: "Runs the six cuke review agents (tests, architecture, SOLID, security, performance, readability) on a scope and returns their checked findings, without fixing anything. Invoked by /cuke:build on the change it just made and by /cuke:audit on the whole project; holds the finding contract every review agent follows. Never invoked directly by users."
+description: "Runs the seven cuke review agents (correctness, tests, architecture, SOLID, security, performance, readability) on a scope and returns their checked findings, without fixing anything. Invoked by /cuke:build on the change it just made and by /cuke:audit on the whole project; holds the finding contract every review agent follows. Never invoked directly by users."
 user-invocable: false
 ---
 
-# Review: six agents, one finding contract
+# Review: seven agents, one finding contract
 
 This skill is the only place that says which agents review and what a finding is. `/cuke:build` and `/cuke:audit` call it; neither repeats it.
 
@@ -15,10 +15,11 @@ This skill is the only place that says which agents review and what a finding is
 
 ## 1. Launch the agents
 
-Launch the six agents in parallel, in a single message:
+Launch the seven agents in parallel, in a single message:
 
 | Agent | Looks at |
 |---|---|
+| `cuke:review-correctness` | wrong behaviour, above all in the cases no scenario covers |
 | `cuke:review-tests` | whether each test can fail, checks what its scenario states, and reads easily |
 | `cuke:review-architecture` | module boundaries, dependency direction, responsibilities in the right module |
 | `cuke:review-solid` | the five SOLID principles, inside classes, functions and interfaces |
