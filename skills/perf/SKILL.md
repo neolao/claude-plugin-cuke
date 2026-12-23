@@ -47,6 +47,8 @@ A scenario that fails, in any pass, is not measured: the command names it on the
 
 A measure that finds no scenario (a wrong file name, a runner that did not start) is an error: the command says so, exits with an error and writes no file. An empty record would look like a valid one.
 
+When the command works on one operating system only, the rest of the project must still build and pass its tests on the others: a teammate on macOS runs the same test command. Check it when the stack can (`GOOS=darwin go vet ./...`), and make the command itself say which system it needs.
+
 ### The CI job
 
 Add it to the CI the project already uses, GitHub Actions or GitLab CI. If the project has none, ask the team which one before adding it.
