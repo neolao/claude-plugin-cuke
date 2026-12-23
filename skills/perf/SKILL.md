@@ -45,6 +45,8 @@ If the runner cannot repeat scenarios in one process, start one process per pass
 
 A scenario that fails, in any pass, is not measured: the command names it on the error output, measures the others, and exits with an error at the end. It writes no line for it.
 
+A measure that finds no scenario (a wrong file name, a runner that did not start) is an error: the command says so, exits with an error and writes no file. An empty record would look like a valid one.
+
 ### The CI job
 
 Add it to the CI the project already uses, GitHub Actions or GitLab CI. If the project has none, ask the team which one before adding it.
@@ -58,7 +60,7 @@ Then tell the team what it has to check itself: that the job may push to the mai
 
 ### Check it
 
-Run the command locally, without `--record`:
+Run the command once with the name of a `.feature` file that does not exist: it must exit with an error. Then run it, without `--record`:
 
 1. three times on the code as it is. Every passing scenario has a line and both numbers are above zero. The spread between the three is the noise: for each `.feature` file, keep the largest spread among its scenarios;
 2. once with the code under test slowed down on purpose, in a temporary copy of the project, by about twice the largest noise. Not more: with a noise of one second, a slowdown of two seconds stands out, but one of 300 ms stays hidden, and a longer pause would not show it. The change must stand out of the noise. If it does not, the command measures something else than the code: find what, and fix it before going on.

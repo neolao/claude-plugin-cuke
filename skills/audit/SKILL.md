@@ -30,7 +30,7 @@ Write a new file `docs/quality/<date>-<commit>.md`, where `<date>` is the curren
 
 The report holds:
 
-1. **Header**: date, commit, branch, scope, whether the working tree had uncommitted changes.
+1. **Header**: date, commit, branch, scope, whether the working tree had uncommitted changes. If the report needs the name of the main branch, read it with git (`git symbolic-ref refs/remotes/origin/HEAD`, or `git branch -a`): the one given in your context can be a default. When git does not give it, trust the one the project's CI names.
 2. **Summary**: a table of the number of findings, one row per dimension, one column per level.
 3. **Findings**, by level, most severe first. For each: `path:line`, the dimension, what is wrong, the consequence, the direction of the fix.
 4. **Dropped**: the findings `cuke:review` dropped as wrong, one line each.
