@@ -34,7 +34,7 @@ Write two lists.
 
 **What the ticket states**: each rule, each example, each constraint, with the sentence it comes from.
 
-**What it leaves open**: for each rule, the questions a scenario will have to answer and that the ticket does not: the limit values, what happens on invalid input, on missing data, without the right permission, when the same action is done twice, when a dependency does not answer.
+**What it leaves open**: for each rule, the questions a scenario will have to answer and that the ticket does not: the limit values, what happens on invalid input, on missing data, without the right permission, when the same action is done twice, when two entries overlap or contradict each other (two bookings of the same hours, two prices for one product), when a dependency does not answer.
 
 For each open point:
 
@@ -42,6 +42,8 @@ For each open point:
 - a **decision** (what the software should do) is the team's. Ask it, a few questions per round, each with the option you recommend and why. Continue round by round until no decision is assumed silently;
 - a **detail** with one sensible answer, that follows what the project already does (the wording of an error, which of two errors comes first), is not worth a question each. List them together after the questions, under "Unless you object", one line each with the answer you will write. A detail that changes an amount, a right or what is accepted is a decision, not a detail;
 - a point the team chooses to leave out is written down as out of scope, not dropped.
+
+Go to step 4 only when every question has its answer. While one waits, no `.feature` file changes: a scenario written on the option you recommend looks decided to whoever opens the file, and is written again when the answer differs. Show in the question itself, with an example, what each option gives.
 
 Never fill a gap with what seems reasonable. An invented rule becomes a scenario the team approves without having decided it.
 
