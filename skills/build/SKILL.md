@@ -39,6 +39,7 @@ For scenarios that drive a user interface, the steps drive the real interface th
 A video is evidence for a person who has not seen the test. At the speed of a test, a scenario lasts about one second and nothing can be followed. In the recorded run:
 
 - the whole scenario, tables included, is shown in a panel beside the page, with the current step highlighted. The panel covers nothing of the page, and the steps cannot read it (a closed shadow root, in a browser);
+- what the scenario is about and the browser shows outside the page, such as the address or the title of the tab, is written in the panel: the video holds the page only;
 - each action is slow enough to be seen: the text typed appears before it is submitted, and the element about to be clicked is marked;
 - the final state stays visible for two seconds.
 
@@ -51,7 +52,7 @@ For each scenario, in the order of the file, launch the `cuke:tdd-implementer` a
 Give it:
 
 - the scenario: file, line, full text;
-- the commands that run the scenarios and the unit tests;
+- the commands that run the unit tests and chosen scenarios. Do not ask it for the whole suite, nor for its totals: you run it when it returns;
 - the files the previous scenarios created or changed, so that it extends them instead of writing next to them;
 - the conventions of the project it must follow (structure, naming, the documented architecture when there is one).
 
@@ -74,6 +75,7 @@ When every scenario passes, invoke the `cuke:review` skill on the whole change, 
 - **A finding you believe wrong**, or one whose fix would change what a scenario states: show it to the team, do not drop it and do not apply it.
 - **A finding on a case no scenario states** (a negative amount, an empty file): when only one behaviour can be right, fix it. When there is a choice, such as refusing the input or accepting it, the choice is the team's: ask it, and propose the scenario that would state the answer. Never write that behaviour silently.
 - **Low findings** are not fixed here. They go in the final message.
+- **A finding on the test or recording setup**, on a case that no scenario and no command of the project reaches today (a third visitor when every scenario has two, an option of the runner nobody passes): treated as a low finding, whatever its level. This is about the tooling only: a test that would miss a defect of the program is fixed.
 - **Code changed later**, during step 5 for example, is reviewed too: invoke `cuke:review` on it before the final message. No code reaches the team unreviewed.
 
 ## 5. Leave the evidence

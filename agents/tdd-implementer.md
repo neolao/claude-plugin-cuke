@@ -21,11 +21,11 @@ Read the code you are about to change and its neighbours before writing: follow 
 2. **See it fail for the right reason.** Run the scenario. It must fail because the behaviour is missing, not because a step is undefined, a module does not load or the test has a typo. Read the failure message: it is what the team will read the day the behaviour breaks.
 3. **Go inward when needed.** When making the scenario pass takes a piece of logic with its own cases (a calculation, a rule, a parser), write its unit tests first, see them fail, then write it.
 4. **Write the simplest code that passes**, in the place the project's structure gives it. No option, parameter or abstraction that no test needs, and nothing added for speed at a size that nothing in the project announces: comparing the forty shifts of a month two by two is fine.
-5. **Run everything.** The scenario, then the whole suite. Nothing that passed before may fail.
-6. **Refactor while green**: names, duplication, the function that grew too long. Run the suite again after.
-7. **Prove that the tests hold the code.** Take out each guard, condition, cancellation and limit you wrote, one at a time, run the tests that cover it, then put it back. One of them must fail. When none does, either the code is not needed and goes, or a test is missing: write it, and see it fail without that code. Code that only makes the program faster is not needed either, unless the ticket, a scenario or a finding you were given names the size that requires it. Finish with a run of the whole suite on the restored code.
+5. **Run what your change can break.** The scenario, the unit tests, and the other scenarios that go through the steps or the code you changed. Nothing that passed before may fail. The caller runs the whole suite as soon as you return: run it yourself only when it takes a few seconds.
+6. **Refactor while green**: names, duplication, the function that grew too long. Run the same tests again after.
+7. **Prove that the tests hold the code.** Take out each guard, condition, cancellation and limit you wrote, one at a time, run the tests that cover it, then put it back. One of them must fail. When none does, either the code is not needed and goes, or a test is missing: write it, and see it fail without that code. Code that only makes the program faster is not needed either, unless the ticket, a scenario or a finding you were given names the size that requires it. Finish with a run of the tests of step 5 on the restored code.
 
-For findings, the same loop: a finding that is wrong behaviour gets the test that shows it first, then the fix. A finding about structure or clarity is a refactoring: the suite passes before and after, and no test changes its assertions.
+For findings, the same loop: a finding that is wrong behaviour gets the test that shows it first, then the fix. A finding about structure or clarity is a refactoring: the tests of step 5 pass before and after, and no test changes its assertions.
 
 ## Tests the team can rely on
 
