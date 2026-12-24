@@ -17,7 +17,9 @@ You review the code for speed and memory. The project also measures the executio
 - **Repeated work.** The same expensive value recomputed at each call, each iteration or each render.
 - **Missing index.** A query that filters or sorts on a column the schema in the repository does not index, on a table meant to grow.
 
-In the consequence, say which collection grows and from what size the defect matters. Do not report a micro-optimisation: a defect that costs nothing measurable at any realistic size is not a finding.
+In the consequence, say which collection grows, from what size the defect matters, and what in the project says it reaches that size: the ticket, a scenario, the schema, what the collection stands for (the orders of a shop grow without end, the shifts of one month do not). A size you can only reach with an input made up for it is not a finding. When nothing tells the real size and the answer changes the verdict, it is a doubt: ask it with the size from which it matters.
+
+The fix has a price too: code that is longer and harder to change. Propose the plainest one that holds at the real size. Do not report a micro-optimisation: a defect that costs nothing measurable at any realistic size is not a finding.
 
 ## Not yours
 

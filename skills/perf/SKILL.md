@@ -107,6 +107,8 @@ Show one table, one row per scenario:
 - If the change touched the tests, say it: a difference can come from there and not from the application. If it touched the measurement command, copy the new one into the temporary folder, so that both sides are measured the same way; if it cannot run there, say so and show no change.
 - Give the starting commit, and the branch and commit of the current code with whether it has uncommitted changes.
 
+When every scenario of a program changes by about the same amount, the cause is shared by all: the start of the program, a library now loaded. Look for it (`python -X importtime`, the list of the modules loaded) and name it under the table with what you ran to see it, or say that you did not find it. It is a fact, not a verdict.
+
 The same rule as above: numbers, no verdict. The numbers go in the message only, never to the dashboard.
 
 Do not commit unless asked.
