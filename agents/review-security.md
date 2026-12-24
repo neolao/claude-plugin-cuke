@@ -17,9 +17,9 @@ Follow each input an outsider controls (request parameters, headers, bodies, upl
 - **Cryptography.** A home-made scheme, a weak or outdated algorithm, a constant key or initialisation vector, a predictable random value used as a secret, a password stored without a password hashing function.
 - **Dangerous primitives.** `eval` and its equivalents, deserialisation of untrusted data, disabled certificate verification, permissive cross-origin settings.
 - **Leaks.** A stack trace, an internal identifier or another user's data in a response.
-- **Unbounded work.** An input that makes the server allocate or loop without limit.
+- **Unbounded work.** An input that makes a program others depend on (a server, a shared job) allocate or loop without limit. The fix is a limit on the input, not a faster algorithm. Someone who slows down the command they run on their own file attacks nobody: not a finding.
 
-For each finding, the consequence names the input the attacker sends and what they get.
+For each finding, the consequence names the input the attacker sends and what they get. It also says what in the project shows that the attacker is someone else than the person who runs the program. When nothing shows it, it is a doubt, not a finding.
 
 ## Not yours
 
