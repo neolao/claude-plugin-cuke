@@ -14,7 +14,7 @@ Write the scenarios and talk to the team in the language the project's existing 
 
 The argument is a link, an identifier, or the text itself.
 
-- GitHub: `gh issue view <id> --comments`. GitLab: `glab issue view <id> --comments`. Jira or another tracker: a connector of the session, if there is one.
+- GitHub: `gh issue view <id> --json title,body,author,labels,comments` (`--comments` alone fails with older versions of `gh`, still installed by some systems). GitLab: `glab issue view <id> --comments`. Jira or another tracker: a connector of the session, if there is one.
 - If the session cannot reach the tracker, say so in one line and ask for the ticket's text. Never guess the content of a ticket from its title or its identifier.
 - With no argument, ask which ticket.
 
