@@ -12,7 +12,7 @@ A Claude Code plugin for teams of developers who no longer write the code themse
 ## From a ticket to reviewed code
 
 1. **`/cuke:discover <ticket>`** reads the ticket (GitHub, GitLab, Jira, or pasted text), asks you what it leaves open, and writes the scenarios in `features/`. Nothing goes further until you approve them.
-2. **`/cuke:build`** implements the approved scenarios test first. Seven review agents then read the result, and it fixes what they find. You get the test report, a video of each scenario that drives a user interface, and a message ready for the pull request.
+2. **`/cuke:build`** implements the approved scenarios test first. Seven review agents then read the result, and it fixes what they find. You get the test report, a video of each scenario that drives a user interface, and a message ready for the pull request. When the program itself did not change, for a missing test for example, it skips the videos that would show nothing new and the measures, and says so.
 
 A bug goes the same way: its scenarios fail until it is fixed. So does a technical ticket, such as a finding of `/cuke:audit`: when it changes no behaviour it adds no scenario, and the existing ones must still pass.
 

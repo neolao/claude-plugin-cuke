@@ -58,7 +58,7 @@ The team does not take a green result on trust: each test run leaves evidence it
 - **Every scenario**: the runner's report, with each step and its result.
 - **A scenario that drives a user interface**: a video of its execution, recorded by the browser automation tool of the project (Playwright records one per test), in a run slowed down for a person: the scenario is shown beside the page with its current step highlighted, each action can be seen, and the final state stays visible. On the sample project, videos recorded at the speed of the tests lasted one second and showed nothing that could be checked.
 
-`/cuke:build` and `/cuke:status` produce this evidence at each run and attach it to the scenario on the dashboard. Videos are not committed to the repository: they are too heavy and are replaced at each run.
+`/cuke:build` and `/cuke:status` produce this evidence at each run and attach it to the scenario on the dashboard. `/cuke:build` skips the videos when neither the program nor the scenarios and their steps changed, and says so. Videos are not committed to the repository: they are too heavy and are replaced at each run.
 
 A scenario is the team's. When `/cuke:build` finds that a scenario is wrong or cannot be implemented as written, it stops, shows the change it proposes, and waits for explicit approval in the session before touching the `.feature` file. Every scenario changed this way is listed in its final message.
 
@@ -67,7 +67,7 @@ A scenario is the team's. When `/cuke:build` finds that a scenario is wrong or c
 The diagram rules are adapted from the `schema` skill of the `neolao` plugin, copied into this plugin (the plugin cannot assume `neolao` is installed) and translated to English:
 
 - A diagram answers one question, written in one sentence before drawing.
-- The diagram type follows the question: bricks (what it is made of, who depends on whom), classes, entities, sequence, flow, states, tree.
+- The diagram type follows the question: bricks (what it is made of, who depends on whom), classes, entities, sequence, flow, states.
 - At most nine elements and twelve links; beyond that, an overview plus a zoom.
 - Nothing invented: every element and link is observed in the code. In the page next to the diagram, each link cites the file and line that prove it, so the team can check a link without searching.
 - SVG computed from a written layout plan kept as a comment in the file, following one graphic charter. No Mermaid, no PlantUML: they place the elements themselves.
@@ -83,7 +83,7 @@ The diagram rules are adapted from the `schema` skill of the `neolao` plugin, co
 
 **Where it runs.** Recorded measures are taken in CI only, at each merge on the main branch, so that they always come from the same kind of machine. `/cuke:perf` adds the measurement command and the CI job to the project the first time. Run locally by `/cuke:perf`, the measurement is shown next to the last recorded one as an indication, and is not recorded: a laptop and a CI runner do not give comparable numbers.
 
-**Before the merge.** At the end of `/cuke:build`, the starting commit and the new code are measured on the same machine, one after the other, and the change is shown with the noise. Nothing is recorded. Without it, the effect of an implementation only appeared after its merge: on the sample project, a browser tool loaded for every scenario added 70 MB that no column of change showed.
+**Before the merge.** At the end of `/cuke:build`, the starting commit and the new code are measured on the same machine, one after the other, and the change is shown with the noise. Nothing is recorded. When the work changed only tests or documentation, there is nothing to compare and nothing is measured. Without it, the effect of an implementation only appeared after its merge: on the sample project, a browser tool loaded for every scenario added 70 MB that no column of change showed.
 
 **Where it is kept.** `docs/performance/`, one new file per measure, committed by the CI job, named by date and commit (`2026-12-20T140211Z-4a5be8a.csv`), one line per scenario, never rewritten. One file per measure rather than one shared history file, so that two measures never touch the same file.
 
