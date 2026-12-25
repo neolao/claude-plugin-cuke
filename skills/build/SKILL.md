@@ -81,6 +81,8 @@ When every scenario passes, invoke the `cuke:review` skill on the whole change, 
 
 ## 5. Leave the evidence
 
+**When the program did not change** (`git diff --stat` from the starting commit shows only tests, documentation or comments: no application code, no dependency, no configuration it reads), do the last run of the suite and refresh the architecture pages, but not the measure before and after: it would compare the program with itself. Do the recorded run only when a scenario, a step definition or the recording setup changed. Say in the final message what was not run, and why.
+
 Run the whole suite one last time, with the runner's report written to a file. When scenarios drive a user interface, do the recorded run as well: both must pass.
 
 Then look at the videos yourself: extract a few images from each one, the last one included, and check that they show the steps and the outcome the scenario states. A video that shows nothing useful is not evidence: fix the recording.
