@@ -31,10 +31,11 @@ If the project has no scenario runner yet, set up the standard Cucumber implemen
 
 The team, its CI and `/cuke:status` run the scenarios without you. When you set up or change how they run, put the full command where the project keeps its commands (a manifest script, a make target), or in the README when it keeps none: one short command that runs them all and writes the report.
 
-For scenarios that drive a user interface, the steps drive the real interface through the project's browser automation tool. Set this up the same way if it is missing. Two things to settle in that setup:
+For scenarios that drive a user interface, the steps drive the real interface through the project's browser automation tool. Set this up the same way if it is missing. Three things to settle in that setup:
 
 - **A recorded run**: a second command, or an option of the first, that runs the scenarios with one video each. The other runs record nothing and stay fast.
 - **The browser tool is loaded only by the scenarios that use it.** Loaded with all the step definitions, it adds its own memory to the measure of every other scenario.
+- **Several scenarios at once**, in both commands, when the runner can: half the processors, four at most. A user interface scenario mostly waits, for a pause in the typing or a delayed answer: 94 scenarios went from 92 seconds to 36, and their videos from 15 minutes to 4, as readable. Each scenario then has its own port, its own data and its own files, and what clears a folder runs once, before the runner starts, never in a hook that each process runs. Run the suite three times in a row before keeping it: a scenario that fails only then shares something with another one. The measurement command of `/cuke:perf` keeps running them one at a time. In a project that already runs them one by one, do not change its commands: when the suite takes more than a minute, say in the final message what it would gain.
 
 A video is evidence for a person who has not seen the test. At the speed of a test, a scenario lasts about one second and nothing can be followed. In the recorded run:
 
